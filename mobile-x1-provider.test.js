@@ -65,26 +65,46 @@ test('mobile X1 explicit conflicting network remains blocked', async () => {
   assert.throws(() => strictProductionNetworkGuard(mobile), /network changed/i);
 });
 
-test('mobile facade preserves native receiver and exact transaction identity', async () => {
-  const transaction = { exact: true };
+test('mobile X1 sends isolated bytes once without mutating the reviewed transaction', async () => {
+  const originalSignatures = [];
+  const originalInstructions = [{ exact: true }];
+  const transaction = Object.create({
+    serialize(options) {
+      assert.deepEqual(options, { requireAllSignatures: false, verifySignatures: false });
+      this.signatures.push({ signature: null });
+      this.instructions.push({ cloneOnly: true });
+      return Uint8Array.of(1, 2, 3, 4);
+    },
+  });
+  transaction.signatures = originalSignatures;
+  transaction.instructions = originalInstructions;
   let observedThis = null;
-  let observedTransaction = null;
+  let observedPayload = null;
+  let signCalls = 0;
   const native = {
     isX1Wallet: true,
     network: 'mainnet',
     publicKey: OWNER,
     async connect() { return { publicKey: OWNER, network: 'mainnet' }; },
     async signTransaction(value) {
+      signCalls += 1;
       observedThis = this;
-      observedTransaction = value;
-      return value;
+      observedPayload = value;
+      if (!(value instanceof Uint8Array)) throw new TypeError("undefined is not an object (evaluating 'e._bn')");
+      return Uint8Array.of(9, 8, 7, 6);
     },
   };
   const mobile = createMobileX1Provider(native, { expectedChain: EXPECTED_CHAIN });
   await mobile.connect({});
-  assert.equal(await mobile.signTransaction(transaction), transaction);
+  const response = await mobile.signTransaction(transaction);
   assert.equal(observedThis, native);
-  assert.equal(observedTransaction, transaction);
+  assert.deepEqual([...observedPayload], [1, 2, 3, 4]);
+  assert.deepEqual([...response._signedBytes], [9, 8, 7, 6]);
+  assert.equal(signCalls, 1);
+  assert.equal(transaction.signatures, originalSignatures);
+  assert.equal(transaction.instructions, originalInstructions);
+  assert.deepEqual(transaction.signatures, []);
+  assert.deepEqual(transaction.instructions, [{ exact: true }]);
 });
 
 test('mobile Backpack normalizes an explicit X1 connect and forces split signing', async () => {
@@ -145,7 +165,7 @@ test('mobile route installs the X1 facade before its app while desktop route sta
   const mobileHtml = fs.readFileSync(path.join(root, 'drip-mobile/index.html'), 'utf8');
   const mobileApp = fs.readFileSync(path.join(root, 'drip-mobile/app.js'), 'utf8');
   const desktopApp = fs.readFileSync(path.join(root, 'drip/app.js'), 'utf8');
-  assert.match(mobileHtml, /mobile-x1-provider\.js\?v=042fbdff370a[^]*app\.js\?v=85a605652468/);
+  assert.match(mobileHtml, /mobile-x1-provider\.js\?v=21ce327f37dd[^]*app\.js\?v=85a605652468/);
   assert.match(mobileApp, /PandaDripMobileX1\.createMobileX1Provider/);
   assert.match(mobileApp, /kind === 'x1'[\s\S]*isMobileDevice\(\)/);
   assert.doesNotMatch(desktopApp, /PandaDripMobileX1|createMobileX1Provider/);

@@ -45,6 +45,105 @@
       : undefined;
   }
 
+  const arrayBufferByteLength = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength').get;
+  const typedArrayPrototype = Object.getPrototypeOf(Uint8Array.prototype);
+  const typedArrayBuffer = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'buffer').get;
+  const typedArrayByteOffset = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'byteOffset').get;
+  const typedArrayByteLength = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'byteLength').get;
+  const dataViewBuffer = Object.getOwnPropertyDescriptor(DataView.prototype, 'buffer').get;
+  const dataViewByteOffset = Object.getOwnPropertyDescriptor(DataView.prototype, 'byteOffset').get;
+  const dataViewByteLength = Object.getOwnPropertyDescriptor(DataView.prototype, 'byteLength').get;
+
+  function intrinsicView(value) {
+    if (!ArrayBuffer.isView(value)) return null;
+    for (const [readBuffer, readOffset, readLength] of [
+      [typedArrayBuffer, typedArrayByteOffset, typedArrayByteLength],
+      [dataViewBuffer, dataViewByteOffset, dataViewByteLength],
+    ]) {
+      try {
+        const buffer = readBuffer.call(value);
+        arrayBufferByteLength.call(buffer);
+        return {
+          buffer,
+          byteOffset: readOffset.call(value),
+          byteLength: readLength.call(value),
+        };
+      } catch {}
+    }
+    return null;
+  }
+
+  function appBinaryCopy(value) {
+    const view = intrinsicView(value);
+    if (view && view.byteLength) {
+      return Uint8Array.from(new Uint8Array(view.buffer, view.byteOffset, view.byteLength));
+    }
+    try {
+      const byteLength = arrayBufferByteLength.call(value);
+      if (byteLength) return Uint8Array.from(new Uint8Array(value, 0, byteLength));
+    } catch {}
+    return null;
+  }
+
+  function isolatedSigningTransaction(transaction) {
+    const clone = Object.create(
+      Object.getPrototypeOf(transaction),
+      Object.getOwnPropertyDescriptors(transaction),
+    );
+    const signatures = Object.getOwnPropertyDescriptor(transaction, 'signatures');
+    if (signatures) {
+      Object.defineProperty(clone, 'signatures', {
+        ...signatures,
+        value: Array.isArray(signatures.value)
+          ? signatures.value.map(entry => ({
+              ...entry,
+              signature: entry && entry.signature != null
+                ? appBinaryCopy(entry.signature)
+                : entry && entry.signature,
+            }))
+          : signatures.value,
+      });
+    }
+    const instructions = Object.getOwnPropertyDescriptor(transaction, 'instructions');
+    if (instructions && Array.isArray(instructions.value)) {
+      Object.defineProperty(clone, 'instructions', {
+        ...instructions,
+        value: instructions.value.slice(),
+      });
+    }
+    return clone;
+  }
+
+  function serializeX1SigningPayload(transaction) {
+    if (!transaction || typeof transaction.serialize !== 'function') {
+      throw new Error('X1 Wallet signing requires a serializable transaction.');
+    }
+    const isolated = isolatedSigningTransaction(transaction);
+    const payload = appBinaryCopy(isolated.serialize({
+      requireAllSignatures: false,
+      verifySignatures: false,
+    }));
+    if (!payload) throw new Error('X1 Wallet signing requires non-empty transaction bytes.');
+    return payload;
+  }
+
+  function normalizeMobileSignedResponse(response) {
+    const direct = appBinaryCopy(response);
+    if (direct) return { _signedBytes: direct };
+    if (!response || typeof response !== 'object') return response;
+    for (const property of ['signedTransaction', '_signedBytes']) {
+      const payload = response[property];
+      if (payload == null) continue;
+      if (typeof payload === 'string') return response;
+      const copied = appBinaryCopy(payload);
+      return copied ? { [property]: copied } : response;
+    }
+    if (typeof response.serialize !== 'function') return response;
+    const copied = appBinaryCopy(response.serialize.call(response));
+    if (!copied) throw new Error('X1 Wallet returned a malformed signed transaction.');
+    return { _signedBytes: copied };
+  }
+
   function createMobileX1Provider(provider, { expectedChain = 'x1:mainnet' } = {}) {
     if (!provider || provider.isX1Wallet !== true || typeof provider.connect !== 'function') {
       throw new Error('A native X1 Wallet provider is required.');
@@ -70,7 +169,14 @@
       },
     };
 
-    for (const method of ['on', 'off', 'removeListener', 'disconnect', 'signTransaction', 'signAndSendTransaction', 'switchChain']) {
+    if (typeof provider.signTransaction === 'function') {
+      facade.signTransaction = async (transaction, ...args) => {
+        const payload = serializeX1SigningPayload(transaction);
+        const response = await provider.signTransaction.call(provider, payload, ...args);
+        return normalizeMobileSignedResponse(response);
+      };
+    }
+    for (const method of ['on', 'off', 'removeListener', 'disconnect', 'signAndSendTransaction', 'switchChain']) {
       const bound = bindOptional(provider, method);
       if (bound) facade[method] = bound;
     }
