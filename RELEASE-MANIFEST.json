@@ -5,8 +5,8 @@
   "snapshot_date": "2026-08-17",
   "manifest_excluded_from_tree_identity": true,
   "file_count": 35,
-  "total_bytes": 19387627,
-  "tree_sha256": "d28876d4d088db139ff9afbc0fdecdcd98a909b45058d04ef28a559675aaa7cb",
+  "total_bytes": 19387889,
+  "tree_sha256": "ee22dee24d6928146200926cd9b201fbcb49b9014c6cc8af3f4527f362e775a5",
   "files": [
     {
       "path": ".gitignore",
@@ -15,8 +15,8 @@
     },
     {
       "path": ".vercelignore",
-      "bytes": 202,
-      "sha256": "52576595d2d6d9f264ce7b082a299aafa03f20ef504ecb876feb700025e1dfdc"
+      "bytes": 288,
+      "sha256": "08d1c8322c4ed05814cc3fe82f1d65b43e4d85e183b9adef4665be73627a5939"
     },
     {
       "path": "README.md",
@@ -55,8 +55,8 @@
     },
     {
       "path": "drip/app.js",
-      "bytes": 68656,
-      "sha256": "a64e904965bc0d9e4620a30fcffc283e3842e3b2c0aaa2f76d551ee78dc857e1"
+      "bytes": 69891,
+      "sha256": "ff5971b932bf0d84529f821292c753e3e3b56a781e0a36ad3ac0ba8427096b9e"
     },
     {
       "path": "drip/assets/bamboo-diffuse-background.png",
@@ -125,13 +125,13 @@
     },
     {
       "path": "drip/index.html",
-      "bytes": 59111,
-      "sha256": "f8a12f73f0f2c2f964bd2a2a5db106daabce316ed9831409bc153f058295c4ec"
+      "bytes": 59643,
+      "sha256": "c1096ae636e77c061b6393bbacd5816830d1bbf8cac3c7f0e7b131b239f16fef"
     },
     {
       "path": "drip/pandadrip-client.js",
-      "bytes": 451304,
-      "sha256": "671b4e091ed42e8e149913ac8c29dc0fca72ef2f1cd7b65c28ad3010e0533246"
+      "bytes": 449540,
+      "sha256": "adf6917e5dd527335ac3125d87668e1fdab4e1c08aaa9cdffc2c4f9bc75cd269"
     },
     {
       "path": "drip/profiles.js",
@@ -155,8 +155,8 @@
     },
     {
       "path": "panda-drip-content.test.js",
-      "bytes": 6489,
-      "sha256": "73b429bfcf7249ad6be9d845ce1281f27dd1df62d3660aa89b5ef8d5987e2a70"
+      "bytes": 6662,
+      "sha256": "bf9e4306abc1074eafc6b806fc82588466455f20d3b901e9b819378480ec8c66"
     },
     {
       "path": "script.js",

@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = __dirname;
 const {
@@ -28,6 +29,20 @@ function strictProductionNetworkGuard(provider) {
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex');
 }
+
+test('mobile dashboard rounds read-only balances to two decimals and promotes contract balance', () => {
+  const mobileApp = fs.readFileSync(path.join(root, 'drip-mobile/app.js'), 'utf8');
+  const mobileHtml = fs.readFileSync(path.join(root, 'drip-mobile/index.html'), 'utf8');
+  const start = mobileApp.indexOf('function formatXnmDisplay');
+  const end = mobileApp.indexOf('\nfunction formatXnmInput', start);
+  assert.ok(start > 0 && end > start);
+  const format = vm.runInNewContext(`(${mobileApp.slice(start, end)})`);
+  assert.equal(format(4_698_926_578_860_980n), '4,698,926.58');
+  assert.equal(format(97_840_140_000_000n), '97,840.14');
+  assert.equal(format(13_223_006_750_557_763n), '13,223,006.75');
+  assert.match(mobileHtml, /id="heroContractBalance"/);
+  assert.match(mobileApp, /heroContractBalance[^\n]*formatXnmDisplay\(protocol\.vaultXnm\)/);
+});
 
 test('mobile X1 explicit Mainnet connect canonicalizes generic Mainnet without signing', async () => {
   let connects = 0;
@@ -380,9 +395,15 @@ test('mobile wallet refresh rejects stale provider responses before rendering', 
 test('mobile transaction controls stay locked until exact state reconciliation', () => {
   const mobileApp = fs.readFileSync(path.join(root, 'drip-mobile/app.js'), 'utf8');
   const confirmedStart = mobileApp.indexOf('onConfirmed: confirmedSignature =>');
-  const submitResolved = mobileApp.indexOf('const reconciliation = await reconcileActionState', confirmedStart);
-  assert.ok(confirmedStart > 0 && submitResolved > confirmedStart);
-  assert.doesNotMatch(mobileApp.slice(confirmedStart, submitResolved), /releaseActionControls\(\)/);
+  const confirmedEnd = mobileApp.indexOf('\n          },\n        });', confirmedStart);
+  const submitResolved = mobileApp.indexOf('const reconciliation = await reconcileActionState', confirmedEnd);
+  assert.ok(confirmedStart > 0 && confirmedEnd > confirmedStart && submitResolved > confirmedEnd);
+  const confirmedBlock = mobileApp.slice(confirmedStart, confirmedEnd);
+  assert.doesNotMatch(confirmedBlock, /releaseActionControls\(\)|showAction\(|applyLiveState\(|setViewState\(/);
+  assert.match(mobileApp, /function setFundsActionControlsLocked\(locked\)/);
+  assert.match(mobileApp, /transactionInFlight = true;[\s\S]*?setFundsActionControlsLocked\(true\);/);
+  assert.match(mobileApp, /transactionInFlight = false;[\s\S]*?setFundsActionControlsLocked\(false\);/);
+  assert.match(mobileApp, /⌛ Please wait/);
   assert.match(mobileApp, /keepControlsLocked = !stateRefreshMatched/);
   const backgroundMatched = mobileApp.indexOf('backgroundMatched = true;', submitResolved);
   const backgroundUnlocked = mobileApp.indexOf('keepControlsLocked = false;', backgroundMatched);
@@ -398,11 +419,20 @@ test('mobile transaction controls stay locked until exact state reconciliation',
   assert.match(mobileApp, /createMobileResumeRefresh\([\s\S]*isMobileDevice\(\)[\s\S]*showConnectedWallet/);
 });
 
+test('mobile celebration renders above the transaction modal while receipts stay attached', () => {
+  const html = fs.readFileSync(path.join(root, 'drip-mobile/index.html'), 'utf8');
+  const celebrationLayer = Number(html.match(/\.deposit-celebration\{position:fixed;z-index:(\d+)/)?.[1]);
+  const modalLayer = Number(html.match(/\.modal\{position:fixed;inset:0;z-index:(\d+)/)?.[1]);
+  assert.ok(celebrationLayer > modalLayer, `celebration z-index ${celebrationLayer} must exceed modal ${modalLayer}`);
+  assert.match(html, /id="celebrationReceipt"[^>]*>View on X1Bench ↗<\/a>/);
+  assert.match(html, /id="persistentReceipt"/);
+});
+
 test('mobile route installs the X1 facade before its app while desktop route stays untouched', () => {
   const mobileHtml = fs.readFileSync(path.join(root, 'drip-mobile/index.html'), 'utf8');
   const mobileApp = fs.readFileSync(path.join(root, 'drip-mobile/app.js'), 'utf8');
   const desktopApp = fs.readFileSync(path.join(root, 'drip/app.js'), 'utf8');
-  assert.match(mobileHtml, /mobile-x1-provider\.js\?v=374d75a724d7[^]*app\.js\?v=5d0f9573ac21/);
+  assert.match(mobileHtml, /pandadrip-client\.js\?v=adf6917e5dd5[^]*mobile-x1-provider\.js\?v=374d75a724d7[^]*app\.js\?v=2435c58cc21a/);
   assert.match(mobileApp, /PandaDripMobileX1\.createMobileX1Provider/);
   assert.match(mobileApp, /kind === 'x1'[\s\S]*isMobileDevice\(\)/);
   assert.doesNotMatch(desktopApp, /PandaDripMobileX1|createMobileX1Provider/);
@@ -420,8 +450,8 @@ test('mobile Backpack requests X1 Mainnet while keeping strict post-connect vali
   assert.match(mobileApp, /window\.location\.assign\(backpackBrowseUrl\(\)\)/);
 });
 
-test('desktop production route remains byte-identical to frozen hashes', () => {
-  assert.equal(sha256('drip/app.js'), 'a64e904965bc0d9e4620a30fcffc283e3842e3b2c0aaa2f76d551ee78dc857e1');
-  assert.equal(sha256('drip/pandadrip-client.js'), '671b4e091ed42e8e149913ac8c29dc0fca72ef2f1cd7b65c28ad3010e0533246');
-  assert.equal(sha256('drip/index.html'), 'f8a12f73f0f2c2f964bd2a2a5db106daabce316ed9831409bc153f058295c4ec');
+test('unified desktop route remains byte-identical to the accepted desktop candidate', () => {
+  assert.equal(sha256('drip/app.js'), 'ff5971b932bf0d84529f821292c753e3e3b56a781e0a36ad3ac0ba8427096b9e');
+  assert.equal(sha256('drip/pandadrip-client.js'), 'adf6917e5dd527335ac3125d87668e1fdab4e1c08aaa9cdffc2c4f9bc75cd269');
+  assert.equal(sha256('drip/index.html'), 'c1096ae636e77c061b6393bbacd5816830d1bbf8cac3c7f0e7b131b239f16fef');
 });

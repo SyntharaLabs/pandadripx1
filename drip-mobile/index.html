@@ -76,6 +76,7 @@ a{color:inherit}
 .split-title span{display:block;white-space:nowrap}
 .hero-lead{max-width:620px;margin:0;color:var(--ivory-soft);font-size:clamp(15px,1.45vw,18px);line-height:1.5;letter-spacing:-.01em}
 .hero-lead strong{color:var(--ivory);font-weight:550}
+.hero-contract{width:max-content;max-width:100%;margin-top:18px;padding:12px 16px;border-left:2px solid var(--gold);background:rgba(216,173,87,.055)}.hero-contract b{display:block;margin-top:5px;color:var(--gold-light);font-size:clamp(20px,2.4vw,30px);font-weight:580}.hero-contract small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .hero-link{min-height:44px;display:inline-flex;align-items:center;padding:10px 4px;margin-left:8px;color:var(--ivory-soft);font-size:12px;text-decoration:none;border-bottom:1px solid var(--gold-deep)}
 .hero-link:hover{color:var(--gold-light);border-color:var(--gold)}
@@ -223,7 +224,7 @@ a{color:inherit}
 .distribution-details-body h2{max-width:720px;margin:0 0 12px;font-size:25px;font-weight:520}
 .distribution-details-body p{max-width:900px;margin:0;color:var(--muted);font-size:13px;line-height:1.7}
 .celebration-preview{border:0;border-bottom:1px solid var(--gold-deep);background:transparent;color:var(--gold-light);padding:7px 2px;font-size:10px;cursor:pointer;white-space:nowrap}.celebration-preview:hover{border-color:var(--gold);color:var(--ivory)}
-.deposit-celebration{position:fixed;z-index:35;right:max(18px,calc((100vw - 1180px)/2));bottom:20px;width:min(420px,calc(100vw - 32px));pointer-events:none;opacity:0;transform:translateY(18px) scale(.96)}
+.deposit-celebration{position:fixed;z-index:45;right:max(18px,calc((100vw - 1180px)/2));bottom:20px;width:min(420px,calc(100vw - 32px));pointer-events:none;opacity:0;transform:translateY(18px) scale(.96)}
 .deposit-celebration.is-playing{animation:celebration-shell 6.4s cubic-bezier(.2,.8,.2,1) both}
 .celebration-inner{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:16px;min-height:140px;padding:14px 18px 14px 10px;overflow:hidden;border:1px solid rgba(240,207,133,.4);border-radius:20px;background:rgba(13,12,10,.9);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 30px rgba(216,173,87,.16),inset 0 1px rgba(255,255,255,.08)}
 .celebration-inner:before{content:"";position:absolute;width:180px;height:180px;left:-35px;top:-36px;background:radial-gradient(circle,rgba(240,207,133,.25),rgba(216,173,87,.06) 45%,transparent 72%);filter:blur(10px)}
@@ -311,6 +312,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
       <span class="eyebrow">Panda Drip</span>
       <h1 class="split-title"><span>Stake X1P.</span><span>Earn BAMBOO.</span><span>Relax ’n divs.</span></h1>
       <p class="hero-lead"><strong>Feed the panda. Let the drip work.</strong> Stake X1P, build BAMBOO weight, and watch activity-driven Sleepy Yield from one clear position view.</p>
+      <div class="hero-contract" aria-live="polite"><span class="label">Contract balance</span><b id="heroContractBalance" class="mono">Connect to load</b><small>Live global game balance</small></div>
       <div class="hero-actions"><button class="button primary" type="button" data-wallet-menu>Connect wallet</button><a class="hero-link" href="#how">Explore the mechanics</a></div>
     </div>
     <figure class="hero-art"><img class="hero-logo" src="assets/panda-drip-logo.svg" alt="X1P" width="640" height="640"></figure>
@@ -330,18 +332,18 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
     <div class="state-actions"><button id="viewExample" class="button primary" type="button">View full example position</button></div>
     <div class="position-snapshot" aria-label="Example position snapshot">
       <div class="snapshot-caption"><span class="label">Example snapshot · not connected</span><small>Static illustration · no live wallet data</small></div>
-      <div class="snapshot-metric"><span>BAMBOO</span><b class="mono">1,284.375</b></div>
-      <div class="snapshot-metric reward"><span>Sleepy Yield</span><b class="mono">42.681000000 X1P</b></div>
-      <div class="snapshot-metric"><span>Redeemable principal</span><b class="mono">1,284.375 X1P</b></div>
-      <div class="snapshot-metric"><span>Current exit payout</span><b class="mono">1,327.056 X1P</b></div>
+      <div class="snapshot-metric"><span>BAMBOO</span><b class="mono">1,284.38</b></div>
+      <div class="snapshot-metric reward"><span>Sleepy Yield</span><b class="mono">42.68 X1P</b></div>
+      <div class="snapshot-metric"><span>Redeemable principal</span><b class="mono">1,284.38 X1P</b></div>
+      <div class="snapshot-metric"><span>Current exit payout</span><b class="mono">1,327.06 X1P</b></div>
     </div>
   </section>
   <section id="loadingState" class="card wallet-state" hidden aria-live="polite" aria-label="Loading position"><div><div class="skeleton wide"></div><div class="skeleton value"></div><div class="skeleton short"></div></div></section>
   <section id="emptyState" class="card wallet-state" hidden><div id="walletAddress" class="wallet-address mono" hidden></div><div class="empty-glow"><span class="label bamboo-label">Your BAMBOO <img class="bamboo-mark" src="assets/bamboo-icon.png" alt=""></span><b class="mono">0.000</b><small>No active position</small></div><div><span class="label">Connected position</span><h2>Start building BAMBOO.</h2><p>This wallet has no Panda Drip position yet. Enter with at least 1 X1P to begin.</p></div><div class="state-actions"><button class="button primary" type="button" data-action-target="deposit">Add X1P</button><button id="disconnectWallet" class="button" type="button">Disconnect</button></div></section>
   <section class="dashboard" id="position" hidden>
-    <article class="card weight-card"><div class="cardtop"><span class="label bamboo-label">Your BAMBOO <img class="bamboo-mark" src="assets/bamboo-icon.png" alt=""></span><span class="tag">Simulated · not connected</span></div><div class="weight-value mono">1,284.375</div><div class="weight-unit">BAMBOO</div><span class="poolshare">7.672% of simulated pool</span><p class="weight-copy">BAMBOO determines your share of future activity distributions. It is internal accounting, while your displayed principal remains redeemable in X1P.</p><div class="weight-actions"><button class="button primary" type="button" data-action-target="deposit">Add X1P</button><button class="button ghost" type="button" data-action-target="exit">Review exit</button></div></article>
-    <article class="card reward-card"><div class="cardtop"><span class="label">Sleepy Yield</span><span class="tag">Simulated position · wallet not connected</span></div><div class="reward-value mono">42.681000000</div><div class="reward-unit">X1P available now</div><div class="reward-gains"><div class="reward-gain"><span>Today</span><b class="mono">+0.842 X1P</b></div><div class="reward-gain"><span>Lifetime dividends</span><b class="mono">360.773 X1P</b></div></div><div class="reward-actions"><button class="button primary" type="button" data-action-target="reinvest">Reinvest rewards</button><button class="button" type="button" data-action-target="claim">Claim X1P</button></div></article>
-    <div class="card quickfacts"><div class="fact"><span class="label">Redeemable principal</span><b class="mono">1,284.375 X1P</b><small>Returned when you exit</small></div><div class="fact"><span class="label">Deferred exit dividend</span><b class="mono">71.354 X1P</b><small>Paid to remaining holders on exit</small></div><div class="fact"><span class="label">Current exit payout</span><b class="mono">1,327.056 X1P</b><small>Principal + claimable rewards</small></div><div class="fact contract"><span class="label">Contract balance</span><b class="mono">18,462.500 X1P</b><small>Example global balance</small></div></div>
+    <article class="card weight-card"><div class="cardtop"><span class="label bamboo-label">Your BAMBOO <img class="bamboo-mark" src="assets/bamboo-icon.png" alt=""></span><span class="tag">Simulated · not connected</span></div><div class="weight-value mono">1,284.38</div><div class="weight-unit">BAMBOO</div><span class="poolshare">7.672% of simulated pool</span><p class="weight-copy">BAMBOO determines your share of future activity distributions. It is internal accounting, while your displayed principal remains redeemable in X1P.</p><div class="weight-actions"><button class="button primary" type="button" data-action-target="deposit">Add X1P</button><button class="button ghost" type="button" data-action-target="exit">Review exit</button></div></article>
+    <article class="card reward-card"><div class="cardtop"><span class="label">Sleepy Yield</span><span class="tag">Simulated position · wallet not connected</span></div><div class="reward-value mono">42.68</div><div class="reward-unit">X1P available now</div><div class="reward-gains"><div class="reward-gain"><span>Today</span><b class="mono">+0.842 X1P</b></div><div class="reward-gain"><span>Lifetime dividends</span><b class="mono">360.773 X1P</b></div></div><div class="reward-actions"><button class="button primary" type="button" data-action-target="reinvest">Reinvest rewards</button><button class="button" type="button" data-action-target="claim">Claim X1P</button></div></article>
+    <div class="card quickfacts"><div class="fact"><span class="label">Redeemable principal</span><b class="mono">1,284.38 X1P</b><small>Returned when you exit</small></div><div class="fact"><span class="label">Deferred exit dividend</span><b class="mono">71.35 X1P</b><small>Paid to remaining holders on exit</small></div><div class="fact"><span class="label">Current exit payout</span><b class="mono">1,327.06 X1P</b><small>Principal + claimable rewards</small></div><div class="fact contract"><span class="label">Contract balance</span><b class="mono">18,462.50 X1P</b><small>Example global balance</small></div></div>
   </section>
   <section class="protocol-strip" aria-label="Protocol facts">
     <div><span class="label">Asset</span><b>X1P only</b><small>No additional wallet token is created.</small></div>
@@ -371,9 +373,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true"><div class="modalbox"><span class="label">X1 Mainnet · X1P preview</span><h3 id="modalTitle"></h3><p id="modalText"></p><div id="walletChoices" class="wallet-choices" hidden><button id="connectX1" class="button primary" type="button">X1 Wallet</button><button id="connectBackpack" class="button" type="button">Backpack</button></div><ol id="transactionSteps" class="txsteps"><li class="active">Review</li><li>Sign in wallet</li><li>Processing</li><li>Confirmed</li></ol><div id="receipt" class="receipt" hidden><span class="label">Receipt status</span><div id="receiptChanges"></div><span id="receiptPending">The X1Bench link appears with the confirmed result.</span></div><div id="transactionSafety" class="demo mono">TRANSACTIONS DISABLED · PREVIEW ONLY</div><div class="modalactions"><button id="advanceTransaction" class="button primary" type="button">Preview flow</button><button id="closeModal" class="button" type="button">Close</button></div></div></div>
 <script src="profiles.js?v=f1224fdaa444"></script>
 <script src="config.js?v=8b4ca26d338f"></script>
-<script src="pandadrip-client.js?v=671b4e091ed4"></script>
+<script src="pandadrip-client.js?v=adf6917e5dd5"></script>
 <script src="mobile-x1-provider.js?v=374d75a724d7"></script>
-<script src="app.js?v=5d0f9573ac21"></script>
+<script src="app.js?v=2435c58cc21a"></script>
 <script src="audio.js?v=2"></script>
 </body>
 </html>

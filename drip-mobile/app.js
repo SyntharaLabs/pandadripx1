@@ -29,6 +29,14 @@ function formatXnm(value) {
   return `${whole.toLocaleString('en-US')}.${fraction}`;
 }
 
+function formatXnmDisplay(value) {
+  const displayScale = 10_000_000n;
+  const roundedHundredths = (value + displayScale / 2n) / displayScale;
+  const whole = roundedHundredths / 100n;
+  const fraction = (roundedHundredths % 100n).toString().padStart(2, '0');
+  return `${whole.toLocaleString('en-US')}.${fraction}`;
+}
+
 function formatXnmInput(value) {
   const whole = value / BASE;
   const fraction = (value % BASE).toString().padStart(9, '0');
@@ -549,28 +557,40 @@ async function reconcileActionState({
   return { matched: false, state: latestState, attempts: delays.length, error: latestError };
 }
 
+function liveExitFinality(state) {
+  if (!state || !state.protocol || !state.position) throw new Error('No live position is available for exit.');
+  return state.protocol.totalGlowWeight === state.position.glowWeight;
+}
+
 function liveExitPayout(state) {
   if (!state || !state.protocol || !state.position) throw new Error('No live position is available for exit.');
-  return state.protocol.totalGlowWeight === state.position.glowWeight
+  return liveExitFinality(state)
     ? (state.protocol.actualVaultXnm || state.protocol.vaultXnm)
     : state.position.glowWeight + state.claimable;
 }
 
 function exitReviewFingerprint(owner, state) {
-  if (!owner || !state || !state.protocol || !state.position) return null;
-  const payout = liveExitPayout(state);
+  if (!owner || !state || !state.position) return null;
   return [
     publicKeyText(owner),
     state.position.glowWeight,
     state.position.deferredExitReserve,
-    state.claimable,
-    state.protocol.totalGlowWeight,
-    state.protocol.vaultXnm,
-    state.protocol.actualVaultXnm,
-    state.protocol.stateVersion,
-    state.position.stateVersion,
-    payout,
+    liveExitFinality(state),
   ].join(':');
+}
+
+function classifyExitReview(reviewedFingerprint, reviewedMinimumPayout, freshFingerprint, freshPayout) {
+  const validReviewedFloor = typeof reviewedMinimumPayout === 'bigint' && reviewedMinimumPayout >= 0n;
+  const validFreshPayout = typeof freshPayout === 'bigint' && freshPayout >= 0n;
+  const requiresRequote = !validReviewedFloor
+    || !validFreshPayout
+    || !reviewedFingerprint
+    || reviewedFingerprint !== freshFingerprint
+    || freshPayout < reviewedMinimumPayout;
+  return {
+    requiresRequote,
+    minimumPayout: requiresRequote ? freshPayout : reviewedMinimumPayout,
+  };
 }
 
 function friendlyTransactionError(error) {
@@ -654,14 +674,13 @@ function buildGameInstruction(client, action, owner, mint, amount, minimumPayout
   if (action === 'reinvest') return client.buildReinvest({ owner, mint, amount, tokenProgramId });
   if (action === 'exit') {
     if (!state || !state.protocol || !state.position || !Number.isSafeInteger(state.observedSlot)) throw new Error('Exit requires a fresh versioned state observation.');
-    const unsyncedDonation = state.protocol.actualVaultXnm > state.protocol.vaultXnm;
     return client.buildExit({
       owner,
       mint,
       minimumPayout,
-      expectedProtocolVersion: state.protocol.stateVersion + (unsyncedDonation ? 1n : 0n),
       expectedPositionVersion: state.position.stateVersion,
       expirySlot: BigInt(state.observedSlot + 150),
+      expectedFinalExit: liveExitFinality(state),
       tokenProgramId,
     });
   }
@@ -703,6 +722,24 @@ function initializePage() {
   let transactionInFlight = false;
   let liveStateRequestEpoch = 0;
 
+  function setFundsActionControlsLocked(locked) {
+    document.querySelectorAll('[data-action-target]').forEach(button => {
+      if (locked) {
+        if (!button.dataset.readyLabel) button.dataset.readyLabel = button.textContent;
+        button.disabled = true;
+        button.textContent = '⌛ Please wait';
+        button.setAttribute('aria-busy', 'true');
+      } else {
+        button.disabled = false;
+        if (button.dataset.readyLabel) {
+          button.textContent = button.dataset.readyLabel;
+          delete button.dataset.readyLabel;
+        }
+        button.removeAttribute('aria-busy');
+      }
+    });
+  }
+
   function shortWalletAddress(address) {
     return address.length > 12 ? `${address.slice(0, 5)}…${address.slice(-5)}` : address;
   }
@@ -723,11 +760,11 @@ function initializePage() {
     const commitmentLabel = commitment === 'confirmed' ? 'Confirmed' : 'Finalized';
     elements.walletAssetBar.hidden = false;
     elements.connectedWalletAddress.textContent = address;
-    elements.connectedWalletBalance.textContent = `${formatXnm(amount)} X1P`;
+    elements.connectedWalletBalance.textContent = `${formatXnmDisplay(amount)} X1P`;
     elements.walletBalanceSource.textContent = slot === null
       ? `${commitmentLabel} X1 Mainnet balance`
       : `${commitmentLabel} X1 Mainnet balance · slot ${slot.toLocaleString('en-US')}`;
-    elements.walletBalance.textContent = `${walletProvider ? (walletNames.get(walletProvider) || 'Connected wallet') : 'Connected wallet'} balance · ${formatXnm(amount)} X1P`;
+    elements.walletBalance.textContent = `${walletProvider ? (walletNames.get(walletProvider) || 'Connected wallet') : 'Connected wallet'} balance · ${formatXnmDisplay(amount)} X1P`;
     elements.connectWallet.textContent = shortWalletAddress(address);
   }
 
@@ -740,21 +777,22 @@ function initializePage() {
     elements.maxDeposit.title = capRoom < liveWalletXnm ? `Limited by remaining game capacity: ${formatXnm(capRoom)} X1P` : 'Use wallet balance';
     document.querySelector('.action-card-head .label').textContent = 'Live game action';
     if (!elements.actionCard.hidden && currentAction === 'deposit') updateDepositPreview();
+    const protocol = state.protocol;
+    if (protocol) document.getElementById('heroContractBalance').textContent = `${formatXnmDisplay(protocol.vaultXnm)} X1P`;
     if (!state.position) return;
     const position = state.position;
-    const protocol = state.protocol;
     const shareThousandths = protocol.totalGlowWeight ? position.glowWeight * 100_000n / protocol.totalGlowWeight : 0n;
     document.querySelector('.weight-card .tag').textContent = 'Live position';
-    document.querySelector('.weight-value').textContent = formatXnm(position.glowWeight);
+    document.querySelector('.weight-value').textContent = formatXnmDisplay(position.glowWeight);
     document.querySelector('.poolshare').textContent = `${shareThousandths / 1000n}.${String(shareThousandths % 1000n).padStart(3, '0')}% of live pool`;
     document.querySelector('.reward-card .tag').textContent = 'Live position';
-    document.querySelector('.reward-value').textContent = formatXnm(state.claimable);
+    document.querySelector('.reward-value').textContent = formatXnmDisplay(state.claimable);
     document.querySelector('.reward-gains').hidden = true;
     const facts = document.querySelectorAll('.quickfacts .fact b');
-    facts[0].textContent = `${formatXnm(position.glowWeight)} X1P`;
-    facts[1].textContent = `${formatXnm(position.deferredExitReserve)} X1P`;
-    facts[2].textContent = `${formatXnm(position.glowWeight + state.claimable)} X1P`;
-    facts[3].textContent = `${formatXnm(protocol.vaultXnm)} X1P`;
+    facts[0].textContent = `${formatXnmDisplay(position.glowWeight)} X1P`;
+    facts[1].textContent = `${formatXnmDisplay(position.deferredExitReserve)} X1P`;
+    facts[2].textContent = `${formatXnmDisplay(position.glowWeight + state.claimable)} X1P`;
+    facts[3].textContent = `${formatXnmDisplay(protocol.vaultXnm)} X1P`;
     document.querySelector('.quickfacts .contract small').textContent = 'Live global game balance';
     if (!elements.actionCard.hidden && currentAction === 'exit') {
       renderExitPanel(elements.otherPanel, state);
@@ -1177,6 +1215,7 @@ function initializePage() {
     pendingLiveAction = {
       action, instruction, amount, title, opener, ownerAtReview,
       exitFingerprint: action === 'exit' ? exitReviewFingerprint(ownerAtReview, liveGameState) : null,
+      exitMinimumPayout: action === 'exit' ? minimumPayout : null,
     };
     if (action === 'exit') {
       const payout = minimumPayout;
@@ -1264,6 +1303,7 @@ function initializePage() {
     if (pendingLiveAction) {
       if (transactionInFlight) return;
       transactionInFlight = true;
+      setFundsActionControlsLocked(true);
       const action = pendingLiveAction;
       pendingLiveAction = null;
       const actionButton = action.opener;
@@ -1299,6 +1339,7 @@ function initializePage() {
         if (controlsReleased) return;
         controlsReleased = true;
         transactionInFlight = false;
+        setFundsActionControlsLocked(false);
         elements.advanceTransaction.disabled = false;
         if (actionButton && actionButton.isConnected) {
           actionButton.disabled = false;
@@ -1337,11 +1378,34 @@ function initializePage() {
           throw new Error('Wallet provider changed during final validation. Review the transaction again.');
         }
         client.validateActionState(action.action, action.amount, freshState);
-        if (action.action === 'exit' && action.exitFingerprint !== exitReviewFingerprint(ownerAtRequest, freshState)) {
-          throw new Error('The exit payout or position state changed after review. No transaction was submitted; review the updated exit quote again.');
+        const freshPayout = action.action === 'exit' ? liveExitPayout(freshState) : null;
+        const reviewedMinimumPayout = action.exitMinimumPayout;
+        const freshExitFingerprint = action.action === 'exit' ? exitReviewFingerprint(ownerAtRequest, freshState) : null;
+        const exitReview = action.action === 'exit'
+          ? classifyExitReview(action.exitFingerprint, reviewedMinimumPayout, freshExitFingerprint, freshPayout)
+          : { requiresRequote: false, minimumPayout: null };
+        if (exitReview.requiresRequote) {
+          const refreshedInstruction = buildGameInstruction(client, 'exit', ownerAtRequest, runtimeConfig.mint, action.amount, freshPayout, runtimeConfig.tokenProgram, freshState);
+          setViewState(freshState.position ? 'position' : 'empty');
+          applyLiveState(freshState);
+          pendingLiveAction = {
+            ...action,
+            instruction: refreshedInstruction,
+            exitFingerprint: exitReviewFingerprint(ownerAtRequest, freshState),
+            exitMinimumPayout: freshPayout,
+          };
+          const deferred = freshState.position ? freshState.position.deferredExitReserve : 0n;
+          openModal(
+            'Exit quote updated',
+            `Review the fresh minimum payout of ${formatXnm(freshPayout)} X1P and deferred reserve of ${formatXnm(deferred)} X1P. Nothing was submitted.`,
+            actionButton,
+            true,
+          );
+          elements.advanceTransaction.textContent = 'Confirm updated exit in wallet';
+          return;
         }
         stateBeforeRequest = freshState;
-        const freshMinimumPayout = action.action === 'exit' ? liveExitPayout(freshState) : null;
+        const freshMinimumPayout = action.action === 'exit' ? exitReview.minimumPayout : null;
         const freshInstruction = buildGameInstruction(client, action.action, ownerAtRequest, runtimeConfig.mint, action.amount, freshMinimumPayout, runtimeConfig.tokenProgram, freshState);
         if (actionButton && actionButton.isConnected) actionButton.textContent = 'Review in X1 Wallet…';
         let celebrationPlayed = false;
@@ -1352,66 +1416,43 @@ function initializePage() {
           instruction: freshInstruction,
           config: runtimeConfig,
           onSubmitted: submittedSignature => {
-            if (actionButton && actionButton.isConnected) actionButton.textContent = 'Submitted · verifying…';
-            setPersistentReceipt(submittedSignature, 'Submitted · verifying', `${action.title} submitted`);
+            if (actionButton && actionButton.isConnected) actionButton.textContent = '⌛ Please wait';
+            setPersistentReceipt(submittedSignature, '⌛ Please wait', action.title);
             openReceiptModal(
-              `${action.title} submitted`,
-              `${action.title} was signed and submitted to X1. Waiting for confirmation…`,
+              '⌛ Please wait',
+              'Transaction submitted. Please wait…',
               submittedSignature,
               actionButton,
               'submitted',
             );
           },
           onConfirmed: confirmedSignature => {
-            if (actionButton && actionButton.isConnected) actionButton.textContent = 'Confirmed · updating…';
-            setPersistentReceipt(confirmedSignature, 'Confirmed · updating', `${action.title} confirmed`);
-            const confirmedReceiptText = `${action.title} confirmed on X1. Updating the dashboard now while finalized verification continues…`;
+            if (actionButton && actionButton.isConnected) actionButton.textContent = '⌛ Please wait';
+            setPersistentReceipt(confirmedSignature, '⌛ Please wait', action.title);
+            const confirmedReceiptText = 'Confirmed. Please wait…';
             updateActiveReceipt(
               confirmedSignature,
-              `${action.title} confirmed`,
+              '⌛ Please wait',
               confirmedReceiptText,
             );
-            // Exact confirmed-message verification has succeeded. Keep action controls
-            // locked until the expected finalized account delta is visible, so a second
-            // mobile action can never be reviewed against stale BAMBOO or wallet state.
-            void reconcileActionState({
-              readState: () => client.readGameState({
-                owner: ownerAtRequest,
-                mint: runtimeConfig.mint,
-                tokenProgramId: runtimeConfig.tokenProgram,
-                rpcUrl: runtimeConfig.rpcUrl,
-                valuable: false,
-              }),
-              matches: confirmedState => Boolean(confirmedActionSnapshot(action, stateBeforeRequest, confirmedState)),
-              delays: [0, 100, 250, 500, 1000, 1800],
-            }).then(({ matched, state: confirmedState }) => {
-              if (!matched || !confirmedState || !walletRequestIsCurrent()
-                || !connectedPublicKey || publicKeyText(connectedPublicKey) !== ownerAtRequest) return;
-              const acceptedConfirmedState = confirmedActionSnapshot(action, stateBeforeRequest, confirmedState);
-              if (!acceptedConfirmedState) return;
-              setViewState(acceptedConfirmedState.position ? 'position' : 'empty');
-              applyLiveState(acceptedConfirmedState, 'confirmed');
-              if (activeReceiptSignature === confirmedSignature && document.getElementById('modal').classList.contains('open')) closeModal();
-              celebrationPlayed = playConfirmedActionResult(action, stateBeforeRequest, acceptedConfirmedState, confirmedSignature) || celebrationPlayed;
-              const nextAction = action.action === 'exit' || !acceptedConfirmedState.position ? 'deposit' : action.action;
-              showAction(nextAction, null, false);
-            });
+            // Confirmation is not sufficient to expose another funds-moving action.
+            // Finalized reconciliation below owns the atomic UI update and unlock.
           },
         });
-        if (actionButton && actionButton.isConnected) actionButton.textContent = 'Finalized · syncing…';
-        setPersistentReceipt(signature, 'Finalized · syncing', `${action.title} finalized`);
+        if (actionButton && actionButton.isConnected) actionButton.textContent = '⌛ Please wait';
+        setPersistentReceipt(signature, '⌛ Please wait', action.title);
         updateActiveReceipt(
           signature,
-          `${action.title} finalized`,
-          `${action.title} finalized on X1. Updating your BAMBOO and wallet balance…`,
+          '⌛ Please wait',
+          'Finalized. Updating…',
         );
         const reconciliation = await reconcileActionState({
           readState: () => client.readGameState({ owner: ownerAtRequest, mint: runtimeConfig.mint, tokenProgramId: runtimeConfig.tokenProgram, rpcUrl: runtimeConfig.rpcUrl, independentRpcUrl: runtimeConfig.independentRpcUrl, rpcPolicy: runtimeConfig.rpcPolicy, valuable: runtimeConfig.valuable }),
           matches: state => requestedActionLanded(action, stateBeforeRequest, state),
           onProgress: ({ attempt, total }) => updateActiveReceipt(
             signature,
-            `${action.title} finalized`,
-            `Finalized on X1 · syncing your updated position (${attempt}/${total})…`,
+            '⌛ Please wait',
+            `Updating… (${attempt}/${total})`,
           ),
         });
         const stateRefreshMatched = reconciliation.matched;
