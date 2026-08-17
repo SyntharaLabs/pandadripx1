@@ -5,8 +5,8 @@
   "snapshot_date": "2026-08-17",
   "manifest_excluded_from_tree_identity": true,
   "file_count": 55,
-  "total_bytes": 26296997,
-  "tree_sha256": "7f23c604f669ce7ac280b81ac3951e0ea9a4583f403c4659d0fa3e69dad77fe4",
+  "total_bytes": 26297093,
+  "tree_sha256": "fc6514f3444271964d2033b927df612e65ba4f449b80a1f87d240ef9ccd80d10",
   "files": [
     {
       "path": ".gitignore",
@@ -125,8 +125,8 @@
     },
     {
       "path": "drip-mobile/index.html",
-      "bytes": 59710,
-      "sha256": "fc910b38f45386bbf218c6992aed29bae398b3bf18e2be9fbfe5c5589a673929"
+      "bytes": 59758,
+      "sha256": "278062258d73ba5e05373eb3c9e3708ce963b4a52ebd6b1c4fd1c7b14d28d1a7"
     },
     {
       "path": "drip-mobile/mobile-x1-provider.js",
@@ -220,8 +220,8 @@
     },
     {
       "path": "drip/index.html",
-      "bytes": 59698,
-      "sha256": "fd104453c4ddaff6803ac53eeb9b6a9eca5aff7d43a5988ebea0bde81557cfb3"
+      "bytes": 59746,
+      "sha256": "d4e6c2daf99de7d810d3d1aa775ece74c14a150a6e06a82763c14d8772bcc958"
     },
     {
       "path": "drip/mobile-route.js",
