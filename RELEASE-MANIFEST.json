@@ -4,9 +4,9 @@
   "production_deployment": "dpl_CtGAiMgJCCH6Z3DXaSU1JBsntiwE",
   "snapshot_date": "2026-08-17",
   "manifest_excluded_from_tree_identity": true,
-  "file_count": 35,
-  "total_bytes": 19387889,
-  "tree_sha256": "ee22dee24d6928146200926cd9b201fbcb49b9014c6cc8af3f4527f362e775a5",
+  "file_count": 55,
+  "total_bytes": 26296997,
+  "tree_sha256": "7f23c604f669ce7ac280b81ac3951e0ea9a4583f403c4659d0fa3e69dad77fe4",
   "files": [
     {
       "path": ".gitignore",
@@ -47,6 +47,101 @@
       "path": "assets/ui-button.mp3",
       "bytes": 14592,
       "sha256": "c759891a15caca85c5445133f07067976c27feb34b7dcdf467e94f5ed4a5d06e"
+    },
+    {
+      "path": "drip-mobile/BUILD-METADATA.json",
+      "bytes": 189,
+      "sha256": "8e772d274d54aae21265025a2b432cf26a9377de85281d1be2d5514e17c7b412"
+    },
+    {
+      "path": "drip-mobile/app.js",
+      "bytes": 79559,
+      "sha256": "81f7a2db3ceff81d6185384a0f4f010125e232fb583be0b9ad5afb1ff00ac91c"
+    },
+    {
+      "path": "drip-mobile/assets/bamboo-diffuse-background.png",
+      "bytes": 250464,
+      "sha256": "e35f94df44f24fd3e5350a3ad92b8b6dee32667664ab88bd0d3dfdb990b257b8"
+    },
+    {
+      "path": "drip-mobile/assets/bamboo-icon.png",
+      "bytes": 10453,
+      "sha256": "1219016007a6dd9607bb805941e6a311b747f8075c12d2889d68cf7cbd368b80"
+    },
+    {
+      "path": "drip-mobile/assets/cool-panda-background.jpg",
+      "bytes": 299929,
+      "sha256": "446a7ff17234c00d5e7a9973cac817688dc369d4c4e466799e7fb33ca02a21c7"
+    },
+    {
+      "path": "drip-mobile/assets/dashboard-button.mp3",
+      "bytes": 38452,
+      "sha256": "6a655ca16b02b905803c36ad90fc3f2281e86131dde491a8adb023824b221378"
+    },
+    {
+      "path": "drip-mobile/assets/exit-button.mp3",
+      "bytes": 12538,
+      "sha256": "3084f38708f1fb06a93e74b97f1486dfcedd6dad1dea13eefb23b843e69a0295"
+    },
+    {
+      "path": "drip-mobile/assets/panda-crunch.mp3",
+      "bytes": 18240,
+      "sha256": "13e717a8994aa98fab5ce1c96cb321275a11207006fb4e9539d3d47d64bd49d5"
+    },
+    {
+      "path": "drip-mobile/assets/panda-drip-brand-source.jpg",
+      "bytes": 173774,
+      "sha256": "5ee31907a9bf5f875536e65de1b1ae70e1b500e0de8812f726229280dcb614c0"
+    },
+    {
+      "path": "drip-mobile/assets/panda-drip-logo.svg",
+      "bytes": 835616,
+      "sha256": "c43045b315002202c31d1332eb824a722865436ebd7d8a4e99c95c50c33de3e2"
+    },
+    {
+      "path": "drip-mobile/assets/panda-drip-theme.mp3",
+      "bytes": 4611465,
+      "sha256": "439b38ce1eff5974fe03eca5899c0980002569cd721dccc40eefd8e08214af01"
+    },
+    {
+      "path": "drip-mobile/assets/panda-exit-whoosh.mp3",
+      "bytes": 33436,
+      "sha256": "0f4231cacc8962d3b85170769e82098427392e36b317d45f3aa74fe044cdff49"
+    },
+    {
+      "path": "drip-mobile/assets/ui-button.mp3",
+      "bytes": 14592,
+      "sha256": "c759891a15caca85c5445133f07067976c27feb34b7dcdf467e94f5ed4a5d06e"
+    },
+    {
+      "path": "drip-mobile/audio.js",
+      "bytes": 4831,
+      "sha256": "f76902adb4b9264403857dfe17d6a3f790544af3cc78d9b57aefb45d50917787"
+    },
+    {
+      "path": "drip-mobile/config.js",
+      "bytes": 83,
+      "sha256": "6eb5fbd5a87554e4ab30ad6ff717793a0317098e31f01be5375f3a5e8b72a29a"
+    },
+    {
+      "path": "drip-mobile/index.html",
+      "bytes": 59710,
+      "sha256": "fc910b38f45386bbf218c6992aed29bae398b3bf18e2be9fbfe5c5589a673929"
+    },
+    {
+      "path": "drip-mobile/mobile-x1-provider.js",
+      "bytes": 14610,
+      "sha256": "374d75a724d74abc3b1edbd9280bdf3fb2d465f2d439aee1f782430da4688cab"
+    },
+    {
+      "path": "drip-mobile/pandadrip-client.js",
+      "bytes": 449540,
+      "sha256": "adf6917e5dd527335ac3125d87668e1fdab4e1c08aaa9cdffc2c4f9bc75cd269"
+    },
+    {
+      "path": "drip-mobile/profiles.js",
+      "bytes": 898,
+      "sha256": "54585e2e39d03eb9429fcc450be44e6bf4e2dd7321d6f830489c8ff7ca1199e7"
     },
     {
       "path": "drip/BUILD-METADATA.json",
@@ -125,8 +220,13 @@
     },
     {
       "path": "drip/index.html",
-      "bytes": 59643,
-      "sha256": "c1096ae636e77c061b6393bbacd5816830d1bbf8cac3c7f0e7b131b239f16fef"
+      "bytes": 59698,
+      "sha256": "fd104453c4ddaff6803ac53eeb9b6a9eca5aff7d43a5988ebea0bde81557cfb3"
+    },
+    {
+      "path": "drip/mobile-route.js",
+      "bytes": 674,
+      "sha256": "1bb1d87e5809885499e131fd908439150e4571434e37c1ecf9c3bdd1fbae9723"
     },
     {
       "path": "drip/pandadrip-client.js",

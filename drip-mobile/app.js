@@ -459,9 +459,9 @@ function isMobileDevice() {
 }
 
 function backpackBrowseUrl() {
-  const url = window.location.href;
+  const url = new URL('/drip-mobile/', window.location.origin).href;
   const ref = window.location.origin;
-  return `https://backpack.app/ul/browse/?url=${encodeURIComponent(url)}&ref=${encodeURIComponent(ref)}`;
+  return `https://backpack.app/ul/v1/browse/${encodeURIComponent(url)}?ref=${encodeURIComponent(ref)}`;
 }
 
 const mobileX1Facades = new WeakMap();
