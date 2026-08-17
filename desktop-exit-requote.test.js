@@ -7,8 +7,9 @@ const vm = require('node:vm');
 const app = fs.readFileSync(path.join(__dirname, 'drip/app.js'), 'utf8');
 const index = fs.readFileSync(path.join(__dirname, 'drip/index.html'), 'utf8');
 
-test('desktop Exit cache pin matches the reviewed runtime', () => {
-  assert.match(index, /app\.js\?v=ecb03e301470/);
+test('desktop Exit cache pins match the reviewed runtimes', () => {
+  assert.match(index, /pandadrip-client\.js\?v=adf6917e5dd5/);
+  assert.match(index, /app\.js\?v=a4c4fd7ebe52/);
 });
 
 test('desktop Exit classifier preserves favorable movement and fails closed on material changes', () => {
@@ -41,7 +42,8 @@ test('desktop Exit ignores unrelated protocol churn but re-quotes material chang
   const fingerprint = app.match(/function exitReviewFingerprint\([^]*?\n\}/)?.[0] || '';
   assert.match(fingerprint, /state\.position\.glowWeight/);
   assert.match(fingerprint, /state\.position\.deferredExitReserve/);
-  assert.doesNotMatch(fingerprint, /claimable|totalGlowWeight|vaultXnm|actualVaultXnm|stateVersion|payout/);
+  assert.match(fingerprint, /liveExitFinality\(state\)/);
+  assert.doesNotMatch(fingerprint, /claimable|vaultXnm|actualVaultXnm|stateVersion|payout/);
 
   const mismatchStart = app.indexOf("const freshPayout = action.action === 'exit'");
   const submitStart = app.indexOf('const signature = await client.submitTransaction', mismatchStart);
@@ -52,4 +54,23 @@ test('desktop Exit ignores unrelated protocol churn but re-quotes material chang
   assert.match(mismatch, /Exit quote updated/);
   assert.match(mismatch, /return;/);
   assert.doesNotMatch(mismatch, /submitTransaction/);
+});
+
+test('desktop Exit signs additive liveness guards instead of global protocol version', () => {
+  const buildStart = app.indexOf('function buildGameInstruction');
+  const buildEnd = app.indexOf('\nfunction initializePage', buildStart);
+  const build = app.slice(buildStart, buildEnd);
+  assert.match(build, /expectedPositionVersion:\s*state\.position\.stateVersion/);
+  assert.match(build, /expectedFinalExit:\s*liveExitFinality\(state\)/);
+  assert.match(build, /expirySlot/);
+  assert.doesNotMatch(build, /expectedProtocolVersion|unsyncedDonation/);
+});
+
+test('desktop actions stay locked until exact finalized state reconciliation', () => {
+  const confirmedStart = app.indexOf('onConfirmed: confirmedSignature => {');
+  const finalizedStart = app.indexOf('const reconciliation = await reconcileActionState({', confirmedStart);
+  assert.ok(confirmedStart >= 0 && finalizedStart > confirmedStart);
+  assert.doesNotMatch(app.slice(confirmedStart, finalizedStart), /releaseActionControls\(\)/);
+  assert.match(app, /if \(!stateRefreshMatched\) keepControlsLocked = true;/);
+  assert.match(app, /if \(backgroundMatched \|\| !requestedActionLanded[\s\S]*?backgroundMatched = true;[\s\S]*?releaseActionControls\(\);/);
 });

@@ -5,8 +5,8 @@
   "snapshot_date": "2026-08-17",
   "manifest_excluded_from_tree_identity": true,
   "file_count": 35,
-  "total_bytes": 19387627,
-  "tree_sha256": "d28876d4d088db139ff9afbc0fdecdcd98a909b45058d04ef28a559675aaa7cb",
+  "total_bytes": 19387704,
+  "tree_sha256": "490cf97376258f003ff761bc65f96b921aa5789d39d7170500fe7b7b468f6e11",
   "files": [
     {
       "path": ".gitignore",
@@ -55,8 +55,8 @@
     },
     {
       "path": "drip/app.js",
-      "bytes": 68656,
-      "sha256": "a64e904965bc0d9e4620a30fcffc283e3842e3b2c0aaa2f76d551ee78dc857e1"
+      "bytes": 70497,
+      "sha256": "a4c4fd7ebe528c6df91756581231f6855d65a5d3704522161a24a170126fe617"
     },
     {
       "path": "drip/assets/bamboo-diffuse-background.png",
@@ -126,12 +126,12 @@
     {
       "path": "drip/index.html",
       "bytes": 59111,
-      "sha256": "f8a12f73f0f2c2f964bd2a2a5db106daabce316ed9831409bc153f058295c4ec"
+      "sha256": "76a835aa4fe8f3e106295c730ca1a32981ad22279c7c07b25425a4e83104b9ae"
     },
     {
       "path": "drip/pandadrip-client.js",
-      "bytes": 451304,
-      "sha256": "671b4e091ed42e8e149913ac8c29dc0fca72ef2f1cd7b65c28ad3010e0533246"
+      "bytes": 449540,
+      "sha256": "adf6917e5dd527335ac3125d87668e1fdab4e1c08aaa9cdffc2c4f9bc75cd269"
     },
     {
       "path": "drip/profiles.js",

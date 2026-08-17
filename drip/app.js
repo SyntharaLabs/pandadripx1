@@ -536,9 +536,14 @@ async function reconcileActionState({
   return { matched: false, state: latestState, attempts: delays.length, error: latestError };
 }
 
+function liveExitFinality(state) {
+  if (!state || !state.protocol || !state.position) throw new Error('No live position is available for exit.');
+  return state.protocol.totalGlowWeight === state.position.glowWeight;
+}
+
 function liveExitPayout(state) {
   if (!state || !state.protocol || !state.position) throw new Error('No live position is available for exit.');
-  return state.protocol.totalGlowWeight === state.position.glowWeight
+  return liveExitFinality(state)
     ? (state.protocol.actualVaultXnm || state.protocol.vaultXnm)
     : state.position.glowWeight + state.claimable;
 }
@@ -549,6 +554,7 @@ function exitReviewFingerprint(owner, state) {
     publicKeyText(owner),
     state.position.glowWeight,
     state.position.deferredExitReserve,
+    liveExitFinality(state),
   ].join(':');
 }
 
@@ -647,14 +653,13 @@ function buildGameInstruction(client, action, owner, mint, amount, minimumPayout
   if (action === 'reinvest') return client.buildReinvest({ owner, mint, amount, tokenProgramId });
   if (action === 'exit') {
     if (!state || !state.protocol || !state.position || !Number.isSafeInteger(state.observedSlot)) throw new Error('Exit requires a fresh versioned state observation.');
-    const unsyncedDonation = state.protocol.actualVaultXnm > state.protocol.vaultXnm;
     return client.buildExit({
       owner,
       mint,
       minimumPayout,
-      expectedProtocolVersion: state.protocol.stateVersion + (unsyncedDonation ? 1n : 0n),
       expectedPositionVersion: state.position.stateVersion,
       expirySlot: BigInt(state.observedSlot + 150),
+      expectedFinalExit: liveExitFinality(state),
       tokenProgramId,
     });
   }
@@ -1243,10 +1248,9 @@ function initializePage() {
               `${action.title} confirmed`,
               confirmedReceiptText,
             );
-            // Exact confirmed-message verification has succeeded at this point. Unlock
-            // the page for another reviewed action while finalized verification and
-            // account reconciliation continue independently in this closure.
-            releaseActionControls();
+            // Confirmation is not sufficient to unlock a funds-moving action. Keep
+            // controls locked until exact finalized state reconciliation proves that
+            // this reviewed action landed.
             void reconcileActionState({
               readState: () => client.readGameState({
                 owner: ownerAtRequest,
@@ -1287,6 +1291,7 @@ function initializePage() {
           ),
         });
         const stateRefreshMatched = reconciliation.matched;
+        if (!stateRefreshMatched) keepControlsLocked = true;
         if (stateRefreshMatched && reconciliation.state) {
           setViewState(reconciliation.state.position ? 'position' : 'empty');
           applyLiveState(reconciliation.state);
@@ -1308,6 +1313,7 @@ function initializePage() {
               `${action.title} confirmed · position updated`,
               `${action.title} finalized on X1 and your BAMBOO, position, and wallet balance are now updated.`,
             );
+            releaseActionControls();
           }, [1500, 4000, 8000, 15000, 30000]);
         }
         const displayedState = stateRefreshMatched ? reconciliation.state : liveGameState;
