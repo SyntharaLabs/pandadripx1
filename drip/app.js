@@ -544,20 +544,26 @@ function liveExitPayout(state) {
 }
 
 function exitReviewFingerprint(owner, state) {
-  if (!owner || !state || !state.protocol || !state.position) return null;
-  const payout = liveExitPayout(state);
+  if (!owner || !state || !state.position) return null;
   return [
     publicKeyText(owner),
     state.position.glowWeight,
     state.position.deferredExitReserve,
-    state.claimable,
-    state.protocol.totalGlowWeight,
-    state.protocol.vaultXnm,
-    state.protocol.actualVaultXnm,
-    state.protocol.stateVersion,
-    state.position.stateVersion,
-    payout,
   ].join(':');
+}
+
+function classifyExitReview(reviewedFingerprint, reviewedMinimumPayout, freshFingerprint, freshPayout) {
+  const validReviewedFloor = typeof reviewedMinimumPayout === 'bigint' && reviewedMinimumPayout >= 0n;
+  const validFreshPayout = typeof freshPayout === 'bigint' && freshPayout >= 0n;
+  const requiresRequote = !validReviewedFloor
+    || !validFreshPayout
+    || !reviewedFingerprint
+    || reviewedFingerprint !== freshFingerprint
+    || freshPayout < reviewedMinimumPayout;
+  return {
+    requiresRequote,
+    minimumPayout: requiresRequote ? freshPayout : reviewedMinimumPayout,
+  };
 }
 
 function friendlyTransactionError(error) {
@@ -1037,6 +1043,7 @@ function initializePage() {
     pendingLiveAction = {
       action, instruction, amount, title, opener, ownerAtReview,
       exitFingerprint: action === 'exit' ? exitReviewFingerprint(ownerAtReview, liveGameState) : null,
+      exitMinimumPayout: action === 'exit' ? minimumPayout : null,
     };
     if (action === 'exit') {
       const payout = minimumPayout;
@@ -1180,11 +1187,34 @@ function initializePage() {
           throw new Error('Wallet provider changed during final validation. Review the transaction again.');
         }
         client.validateActionState(action.action, action.amount, freshState);
-        if (action.action === 'exit' && action.exitFingerprint !== exitReviewFingerprint(ownerAtRequest, freshState)) {
-          throw new Error('The exit payout or position state changed after review. No transaction was submitted; review the updated exit quote again.');
+        const freshPayout = action.action === 'exit' ? liveExitPayout(freshState) : null;
+        const reviewedMinimumPayout = action.exitMinimumPayout;
+        const freshExitFingerprint = action.action === 'exit' ? exitReviewFingerprint(ownerAtRequest, freshState) : null;
+        const exitReview = action.action === 'exit'
+          ? classifyExitReview(action.exitFingerprint, reviewedMinimumPayout, freshExitFingerprint, freshPayout)
+          : { requiresRequote: false, minimumPayout: null };
+        if (exitReview.requiresRequote) {
+          const refreshedInstruction = buildGameInstruction(client, 'exit', ownerAtRequest, runtimeConfig.mint, action.amount, freshPayout, runtimeConfig.tokenProgram, freshState);
+          setViewState(freshState.position ? 'position' : 'empty');
+          applyLiveState(freshState);
+          pendingLiveAction = {
+            ...action,
+            instruction: refreshedInstruction,
+            exitFingerprint: exitReviewFingerprint(ownerAtRequest, freshState),
+            exitMinimumPayout: freshPayout,
+          };
+          const deferred = freshState.position ? freshState.position.deferredExitReserve : 0n;
+          openModal(
+            'Exit quote updated',
+            `The position changed after the earlier review. Nothing was submitted. Review the fresh minimum payout of ${formatXnm(freshPayout)} X1P and deferred reserve of ${formatXnm(deferred)} X1P, then confirm again.`,
+            actionButton,
+            true,
+          );
+          elements.advanceTransaction.textContent = 'Confirm updated exit in wallet';
+          return;
         }
         stateBeforeRequest = freshState;
-        const freshMinimumPayout = action.action === 'exit' ? liveExitPayout(freshState) : null;
+        const freshMinimumPayout = action.action === 'exit' ? exitReview.minimumPayout : null;
         const freshInstruction = buildGameInstruction(client, action.action, ownerAtRequest, runtimeConfig.mint, action.amount, freshMinimumPayout, runtimeConfig.tokenProgram, freshState);
         if (actionButton && actionButton.isConnected) actionButton.textContent = 'Review in X1 Wallet…';
         let celebrationPlayed = false;
