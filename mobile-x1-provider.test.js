@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = __dirname;
-const { createMobileX1Provider } = require('./drip-mobile/mobile-x1-provider.js');
+const { createMobileX1Provider, createMobileBackpackProvider } = require('./drip-mobile/mobile-x1-provider.js');
 const EXPECTED_CHAIN = 'x1:mainnet';
 const OWNER = '11111111111111111111111111111111';
 
@@ -87,11 +87,65 @@ test('mobile facade preserves native receiver and exact transaction identity', a
   assert.equal(observedTransaction, transaction);
 });
 
+test('mobile Backpack normalizes an explicit X1 connect and forces split signing', async () => {
+  const transaction = { exact: true };
+  let connects = 0;
+  let signs = 0;
+  let directSends = 0;
+  let observedThis = null;
+  let observedOptions = null;
+  const native = {
+    isBackpack: true,
+    name: 'Backpack',
+    publicKey: OWNER,
+    async connect(options) {
+      connects += 1;
+      observedOptions = options;
+      return { publicKey: OWNER };
+    },
+    async signTransaction(value) {
+      signs += 1;
+      observedThis = this;
+      assert.equal(value, transaction);
+      return value;
+    },
+    async signAndSendTransaction() {
+      directSends += 1;
+      throw new Error('must never be exposed');
+    },
+  };
+
+  const mobile = createMobileBackpackProvider(native, { expectedChain: EXPECTED_CHAIN });
+  const result = await mobile.connect({ chain: EXPECTED_CHAIN });
+  assert.deepEqual(observedOptions, { chain: EXPECTED_CHAIN });
+  assert.equal(result.chain, EXPECTED_CHAIN);
+  assert.equal(mobile.chain, EXPECTED_CHAIN);
+  assert.equal(typeof mobile.signAndSendTransaction, 'undefined');
+  assert.equal(await mobile.signTransaction(transaction), transaction);
+  assert.equal(observedThis, native);
+  assert.equal(connects, 1);
+  assert.equal(signs, 1);
+  assert.equal(directSends, 0);
+});
+
+test('mobile Backpack still rejects explicit conflicting chain evidence', async () => {
+  const native = {
+    isBackpack: true,
+    chain: 'solana:mainnet',
+    publicKey: OWNER,
+    async connect() { return { publicKey: OWNER }; },
+    async signTransaction(transaction) { return transaction; },
+  };
+  const mobile = createMobileBackpackProvider(native, { expectedChain: EXPECTED_CHAIN });
+  await assert.rejects(() => mobile.connect({ chain: EXPECTED_CHAIN }), /conflicting network/i);
+  assert.throws(() => strictProductionNetworkGuard(mobile), /network changed/i);
+});
+
 test('mobile route installs the X1 facade before its app while desktop route stays untouched', () => {
   const mobileHtml = fs.readFileSync(path.join(root, 'drip-mobile/index.html'), 'utf8');
   const mobileApp = fs.readFileSync(path.join(root, 'drip-mobile/app.js'), 'utf8');
   const desktopApp = fs.readFileSync(path.join(root, 'drip/app.js'), 'utf8');
-  assert.match(mobileHtml, /mobile-x1-provider\.js[^]*app\.js/);
+  assert.match(mobileHtml, /mobile-x1-provider\.js\?v=042fbdff370a[^]*app\.js\?v=85a605652468/);
   assert.match(mobileApp, /PandaDripMobileX1\.createMobileX1Provider/);
   assert.match(mobileApp, /kind === 'x1'[\s\S]*isMobileDevice\(\)/);
   assert.doesNotMatch(desktopApp, /PandaDripMobileX1|createMobileX1Provider/);
@@ -99,6 +153,8 @@ test('mobile route installs the X1 facade before its app while desktop route sta
 
 test('mobile Backpack requests X1 Mainnet while keeping strict post-connect validation', () => {
   const mobileApp = fs.readFileSync(path.join(root, 'drip-mobile/app.js'), 'utf8');
+  assert.match(mobileApp, /const mobileBackpackFacades = new WeakMap\(\)/);
+  assert.match(mobileApp, /PandaDripMobileX1\.createMobileBackpackProvider/);
   assert.match(mobileApp, /const backpackConnectOptions = kind === 'backpack' && isMobileDevice\(\)/);
   assert.match(mobileApp, /walletProvider\.connect\(backpackConnectOptions\)/);
   assert.match(mobileApp, /backpackConnectOptions[\s\S]*chain: runtimeConfig\.cluster/);

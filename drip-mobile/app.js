@@ -457,6 +457,7 @@ function backpackBrowseUrl() {
 }
 
 const mobileX1Facades = new WeakMap();
+const mobileBackpackFacades = new WeakMap();
 
 function getWalletProvider(kind) {
   if (kind === 'x1') {
@@ -474,11 +475,16 @@ function getWalletProvider(kind) {
     const xnft = window.xnft && window.xnft.solana;
     const isBackpackRuntime = /Backpack/i.test(window.navigator.userAgent || '');
     const marked = provider => provider && (provider.isBackpack === true || provider.name === 'Backpack');
-    if (nested && (marked(nested) || marked(backpack) || isBackpackRuntime)) return nested;
-    if (xnft && (marked(xnft) || isBackpackRuntime) && typeof xnft.connect === 'function') return xnft;
-    if (marked(backpack) && typeof backpack.connect === 'function') return backpack;
-    if (window.solana && (marked(window.solana) || isBackpackRuntime) && typeof window.solana.connect === 'function') return window.solana;
-    return null;
+    let nativeProvider = null;
+    if (nested && (marked(nested) || marked(backpack) || isBackpackRuntime)) nativeProvider = nested;
+    else if (xnft && (marked(xnft) || isBackpackRuntime) && typeof xnft.connect === 'function') nativeProvider = xnft;
+    else if (marked(backpack) && typeof backpack.connect === 'function') nativeProvider = backpack;
+    else if (window.solana && (marked(window.solana) || isBackpackRuntime) && typeof window.solana.connect === 'function') nativeProvider = window.solana;
+    if (!nativeProvider || !isMobileDevice() || !window.PandaDripMobileX1) return nativeProvider;
+    if (!mobileBackpackFacades.has(nativeProvider)) {
+      mobileBackpackFacades.set(nativeProvider, window.PandaDripMobileX1.createMobileBackpackProvider(nativeProvider, { expectedChain: 'x1:mainnet' }));
+    }
+    return mobileBackpackFacades.get(nativeProvider);
   }
   return null;
 }

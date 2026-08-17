@@ -32,10 +32,10 @@
     return labels;
   }
 
-  function assertConflictFreeMainnet(result, provider) {
+  function assertConflictFreeMainnet(result, provider, walletName = 'Wallet') {
     const labels = [...collectNetworkLabels(result), ...collectNetworkLabels(provider)];
     if (labels.some(label => !isGenericMainnet(label) && !isExplicitX1Mainnet(label))) {
-      throw new Error('X1 Wallet returned conflicting network evidence. Switch to X1 Mainnet and try again.');
+      throw new Error(`${walletName} returned conflicting network evidence. Switch to X1 Mainnet and try again.`);
     }
   }
 
@@ -80,5 +80,44 @@
     return facade;
   }
 
-  return { createMobileX1Provider };
+  function createMobileBackpackProvider(provider, { expectedChain = 'x1:mainnet' } = {}) {
+    if (!provider || typeof provider.connect !== 'function' || typeof provider.signTransaction !== 'function') {
+      throw new Error('A Backpack provider with split signing is required.');
+    }
+    if (expectedChain !== 'x1:mainnet') throw new Error('Mobile Backpack adapter supports only x1:mainnet.');
+
+    let explicitMainnetAccepted = false;
+    const facade = {
+      isBackpack: true,
+      name: 'Backpack',
+      get publicKey() { return provider.publicKey || null; },
+      get chain() { return explicitMainnetAccepted ? expectedChain : (provider.chain || null); },
+      get network() { return explicitMainnetAccepted ? expectedChain : (provider.network || null); },
+      async connect(options = {}) {
+        const requested = options && typeof options === 'object' ? options : {};
+        if (requested.chain != null && requested.chain !== expectedChain) {
+          throw new Error('Backpack connection requested a conflicting network.');
+        }
+        const result = await provider.connect.call(provider, { ...requested, chain: expectedChain });
+        assertConflictFreeMainnet(result, provider, 'Backpack');
+        explicitMainnetAccepted = true;
+        if (result && typeof result === 'object') return { ...result, chain: expectedChain };
+        return { publicKey: result, chain: expectedChain };
+      },
+      signTransaction(transaction) {
+        return provider.signTransaction.call(provider, transaction);
+      },
+    };
+
+    for (const method of ['on', 'off', 'removeListener', 'disconnect']) {
+      const bound = bindOptional(provider, method);
+      if (bound) facade[method] = bound;
+    }
+    facade.getChain = async () => explicitMainnetAccepted
+      ? expectedChain
+      : (typeof provider.getChain === 'function' ? provider.getChain.call(provider) : provider.chain || provider.network || null);
+    return facade;
+  }
+
+  return { createMobileX1Provider, createMobileBackpackProvider };
 }));
