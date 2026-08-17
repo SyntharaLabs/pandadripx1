@@ -1,0 +1,8 @@
+{
+  "profile": "mainnet",
+  "network": "x1:mainnet",
+  "transactionsEnabled": true,
+  "deployable": true,
+  "rpcPolicy": "official-single-finalized",
+  "protocolActivationRequired": true
+}

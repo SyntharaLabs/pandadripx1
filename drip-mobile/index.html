@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Panda Drip</title>
+<style>
+:root{
+  --black:#050505;
+  --black-2:#0a0a09;
+  --black-3:#11100e;
+  --ivory:#f3efe6;
+  --ivory-soft:#d8d2c5;
+  --muted:#918b80;
+  --gold:#d8ad57;
+  --gold-light:#f0cf85;
+  --gold-deep:#8f692f;
+  --line:#2b261d;
+  --line-bright:#5d4826;
+  --red:#e26b6b;
+  --green:#83b88a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;background:var(--black)}
+body{position:relative;isolation:isolate;margin:0;overflow-x:hidden;background:radial-gradient(70% 45% at 72% 10%,rgba(216,173,87,.085),transparent 65%),radial-gradient(50% 35% at 18% 42%,rgba(240,207,133,.035),transparent 72%),var(--black);background-attachment:fixed;color:var(--ivory);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;z-index:-1;inset:34px 0 0;pointer-events:none;background:url("assets/cool-panda-background.jpg") right 3vw top 92px/min(64vw,760px) auto no-repeat;opacity:.11;filter:saturate(.82) contrast(.96);-webkit-mask-image:radial-gradient(ellipse 48% 43% at 76% 37%,#000 25%,rgba(0,0,0,.72) 48%,transparent 78%);mask-image:radial-gradient(ellipse 48% 43% at 76% 37%,#000 25%,rgba(0,0,0,.72) 48%,transparent 78%)}
+body:after{content:"";position:fixed;z-index:-1;inset:100px 0 0;pointer-events:none;background:url("assets/bamboo-diffuse-background.png") right top/520px auto no-repeat;opacity:.14;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(90deg,transparent 40%,#000 72%,rgba(0,0,0,.86));mask-image:linear-gradient(90deg,transparent 40%,#000 72%,rgba(0,0,0,.86))}
+button,input{font:inherit}
+button{color:inherit}
+a{color:inherit}
+.mono{font-family:"SFMono-Regular",ui-monospace,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
+.wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
+.topnote{min-height:34px;display:flex;align-items:center;justify-content:center;padding:7px 20px;border-bottom:1px solid var(--line);background:#080706;color:var(--muted);font-size:11px;letter-spacing:.045em;text-align:center}
+.topnote strong{color:var(--gold-light);font-weight:650;margin-right:8px}
+.nav{position:sticky;top:0;z-index:20;height:84px;border-bottom:1px solid rgba(216,173,87,.18);background:rgba(8,8,7,.76);-webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%)}
+.nav>.wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.persistent-receipt{position:sticky;top:84px;z-index:19;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border:1px solid rgba(0,183,255,.32);border-radius:13px;background:rgba(7,12,15,.94);-webkit-backdrop-filter:blur(22px) saturate(135%);backdrop-filter:blur(22px) saturate(135%);box-shadow:0 16px 44px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.06)}
+.persistent-receipt-status{color:var(--gold);font:700 9px/1.2 "SFMono-Regular",ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}.persistent-receipt-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ivory-soft);font-size:11px}.persistent-receipt a{color:var(--gold-light);font-size:10px;font-weight:750;text-decoration:none;white-space:nowrap;border-bottom:1px solid var(--gold-deep)}.persistent-receipt button{width:28px;height:28px;padding:0;border:1px solid var(--line-bright);border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}.persistent-receipt button:hover{border-color:var(--gold);color:var(--ivory)}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;min-width:0}
+.brand-logo{width:52px;height:52px;object-fit:contain;object-position:center;background:transparent;border-radius:50%}
+.brand-copy{display:flex;align-items:baseline;gap:11px;white-space:nowrap}
+.brand-copy strong{font-size:clamp(18px,2vw,22px);letter-spacing:.11em;font-weight:800}
+.brand-copy span{color:var(--gold);font:650 12px/1 "SFMono-Regular",ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase}
+.nav-actions{display:flex;align-items:center;gap:24px}
+.navlinks{display:flex;align-items:center;gap:24px}
+.navlinks a{color:var(--muted);font-size:12px;text-decoration:none;letter-spacing:.04em}
+.navlinks a:hover{color:var(--ivory)}
+.dashboard-market{position:relative}
+.dashboard-market summary{min-height:38px;display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(216,173,87,.24);border-radius:10px;color:var(--ivory-soft);font-size:11px;font-weight:700;letter-spacing:.055em;list-style:none;cursor:pointer;white-space:nowrap}
+.dashboard-market summary::-webkit-details-marker{display:none}
+.dashboard-market summary:after{content:"⌄";color:var(--gold);font-size:11px}
+.dashboard-market[open] summary,.dashboard-market summary:hover{border-color:var(--gold);color:var(--gold-light)}
+.dashboard-market-panel{position:absolute;z-index:30;top:calc(100% + 10px);right:0;width:230px;padding:8px;border:1px solid rgba(216,173,87,.3);border-radius:13px;background:rgba(8,11,13,.97);box-shadow:0 20px 55px rgba(0,0,0,.48);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.dashboard-market-panel a{display:flex;flex-direction:column;gap:4px;padding:11px 12px;border-radius:9px;color:var(--ivory);text-decoration:none;font-size:11px;font-weight:700}
+.dashboard-market-panel a+a{border-top:1px solid var(--line)}
+.dashboard-market-panel a:hover{background:rgba(216,173,87,.08);color:var(--gold-light)}
+.dashboard-market-panel small{color:var(--muted);font-size:9px;font-weight:500;line-height:1.4}
+.button{min-height:44px;border:1px solid rgba(216,173,87,.34);border-radius:12px;background:rgba(255,255,255,.025);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ivory);padding:11px 17px;font-size:12px;font-weight:700;letter-spacing:.055em;cursor:pointer;transition:background .16s,color .16s,border-color .16s,transform .16s,box-shadow .2s}
+.button:hover{border-color:var(--gold);color:var(--gold-light);transform:translateY(-1px)}
+.button:focus-visible,.close-action:focus-visible,.max-button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.button:disabled{opacity:.36;cursor:not-allowed;transform:none}
+.button.primary{background:var(--gold);border-color:var(--gold);color:#171108}
+.button.primary:hover{background:var(--gold-light);border-color:var(--gold-light);color:#100c06}
+.button.ghost{border-color:#70603e;color:var(--ivory-soft)}
+.wallet-connect{min-width:150px;max-width:245px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wallet-connect.connected,.hero-actions .button.connected{background:linear-gradient(135deg,rgba(240,207,133,.24),rgba(216,173,87,.12));border-color:var(--gold-light);color:var(--gold-light);box-shadow:0 0 0 1px rgba(240,207,133,.12),0 0 24px rgba(216,173,87,.26),inset 0 1px rgba(255,255,255,.12);animation:wallet-glow 3.2s ease-in-out infinite}
+@keyframes wallet-glow{50%{box-shadow:0 0 0 1px rgba(240,207,133,.2),0 0 34px rgba(216,173,87,.38),inset 0 1px rgba(255,255,255,.16)}}
+.hero{position:relative;isolation:isolate;min-height:300px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.48fr);align-items:center;gap:clamp(24px,4vw,52px);padding:26px 0 24px;border-bottom:1px solid var(--line)}
+.hero:before{content:"";position:absolute;z-index:-1;width:50%;height:85%;right:0;top:5%;background:radial-gradient(ellipse,rgba(216,173,87,.14),rgba(216,173,87,.035) 44%,transparent 72%);filter:blur(18px);pointer-events:none}
+.hero-copy{position:relative;z-index:1}
+.eyebrow,.label{display:block;color:var(--gold);font:650 10px/1.3 "SFMono-Regular",ui-monospace,monospace;letter-spacing:.17em;text-transform:uppercase}
+.hero h1{margin:12px 0 14px;font-size:clamp(43px,5vw,62px);font-weight:560;letter-spacing:-.058em;line-height:.91}
+.split-title{display:flex;flex-direction:column;align-items:flex-start;gap:.13em}
+.split-title span{display:block;white-space:nowrap}
+.hero-lead{max-width:620px;margin:0;color:var(--ivory-soft);font-size:clamp(15px,1.45vw,18px);line-height:1.5;letter-spacing:-.01em}
+.hero-lead strong{color:var(--ivory);font-weight:550}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.hero-link{min-height:44px;display:inline-flex;align-items:center;padding:10px 4px;margin-left:8px;color:var(--ivory-soft);font-size:12px;text-decoration:none;border-bottom:1px solid var(--gold-deep)}
+.hero-link:hover{color:var(--gold-light);border-color:var(--gold)}
+.hero-art{position:relative;align-self:stretch;display:grid;place-items:center;min-height:240px;overflow:hidden}
+.hero-art:before,.hero-art:after{content:"";position:absolute;background:var(--line);pointer-events:none}
+.hero-art:before{width:1px;height:82%;left:0;top:9%}
+.hero-art:after{height:1px;width:82%;left:9%;bottom:0}
+.hero-logo{display:block;width:min(100%,250px);height:auto;object-fit:contain;position:relative;z-index:1}
+.hero-caption{position:absolute;right:0;bottom:18px;z-index:2;color:var(--muted);font:500 9px/1.4 "SFMono-Regular",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+.market-strip{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(300px,1.15fr) auto;align-items:stretch;margin:18px 0 28px;padding:0 18px;border:1px solid rgba(216,173,87,.16);border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.045),rgba(216,173,87,.018));-webkit-backdrop-filter:blur(22px) saturate(125%);backdrop-filter:blur(22px) saturate(125%);box-shadow:inset 0 1px rgba(255,255,255,.055),0 18px 55px rgba(0,0,0,.16)}
+.market-cell{min-width:0;padding:18px 22px 18px 0;border-right:1px solid var(--line)}
+.market-cell+.market-cell{padding-left:22px}
+.market-cell b{display:inline-block;margin-top:7px;color:var(--ivory);font-size:clamp(17px,1.8vw,23px);font-weight:560}
+.market-cell small{display:block;margin-top:5px;color:var(--muted);font-size:10px}
+.market-change{margin-left:9px;font:600 10px/1 "SFMono-Regular",ui-monospace,monospace}
+.market-change[data-direction="up"]{color:#8ecaa0}.market-change[data-direction="down"]{color:#d89688}.market-change[data-direction="flat"]{color:var(--muted)}
+.market-source{min-width:150px;padding:18px 0 18px 22px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;text-align:right}
+.market-source a{color:var(--gold-light);font-size:11px;text-decoration:none;border-bottom:1px solid var(--gold-deep)}
+.market-source small{color:var(--muted);font-size:9px}
+.protocol-strip{display:grid;grid-template-columns:1.25fr repeat(3,1fr);border-bottom:1px solid var(--line);margin-bottom:56px}
+.protocol-strip>div{min-width:0;padding:21px 22px;border-right:1px solid var(--line)}
+.protocol-strip>div:first-child{padding-left:0}
+.protocol-strip>div:last-child{border-right:0;padding-right:0}
+.protocol-strip b{display:block;margin-top:7px;color:var(--ivory);font-size:14px;font-weight:580}
+.protocol-strip small{color:var(--muted);font-size:11px;line-height:1.5}
+.wallet-asset-bar{margin:0 0 18px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid rgba(240,207,133,.24);border-radius:18px;background:linear-gradient(135deg,rgba(240,207,133,.09),rgba(255,255,255,.025));-webkit-backdrop-filter:blur(22px) saturate(135%);backdrop-filter:blur(22px) saturate(135%);box-shadow:0 0 30px rgba(216,173,87,.1),inset 0 1px rgba(255,255,255,.07)}
+.wallet-asset-bar b{display:block;margin-top:7px;color:var(--gold-light);font-size:clamp(22px,3vw,34px);font-weight:560;text-shadow:0 0 22px rgba(240,207,133,.22)}
+.wallet-asset-meta{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:7px;text-align:right}.wallet-asset-meta span{max-width:430px;color:var(--ivory-soft);font-size:10px;overflow-wrap:anywhere}.wallet-asset-meta small{color:var(--muted);font-size:9px}
+.wallet-state{position:relative;margin:0 0 28px;padding:26px 24px;min-height:180px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:26px;border:1px solid rgba(216,173,87,.14);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.04),rgba(255,255,255,.012));-webkit-backdrop-filter:blur(22px) saturate(120%);backdrop-filter:blur(22px) saturate(120%);box-shadow:inset 0 1px rgba(255,255,255,.05),0 20px 60px rgba(0,0,0,.14)}
+.wallet-state h2{margin:8px 0 8px;font-size:clamp(28px,3.2vw,40px);font-weight:500;letter-spacing:-.04em}
+.wallet-state p{max-width:650px;margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+.wallet-address{grid-column:1/-1;width:max-content;max-width:100%;padding:8px 10px;border:1px solid var(--line);color:var(--gold-light);font-size:11px;overflow-wrap:anywhere}
+#emptyState{grid-template-columns:minmax(190px,.45fr) minmax(0,1fr) auto;align-items:center}
+.empty-glow{position:relative;isolation:isolate;padding:16px 26px 16px 4px;border-right:1px solid var(--line)}.empty-glow:before{content:"";position:absolute;z-index:-1;width:150%;height:170%;left:-55%;top:-35%;background:radial-gradient(circle,rgba(240,207,133,.2),rgba(216,173,87,.045) 42%,transparent 70%);filter:blur(18px)}.empty-glow b{display:block;margin:10px 0 4px;color:var(--gold-light);font-size:clamp(36px,4.5vw,58px);font-weight:540;letter-spacing:-.06em;text-shadow:0 0 34px rgba(240,207,133,.38)}.empty-glow small{color:var(--muted);font-size:10px}
+.state-actions{display:flex;gap:10px;justify-content:flex-end}
+.position-snapshot{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.snapshot-caption{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0 9px}
+.snapshot-caption small{color:var(--muted);font-size:10px}
+.snapshot-metric{min-width:0;padding:14px 18px 4px 0;border-right:1px solid var(--line)}
+.snapshot-metric:not(:nth-child(2)){padding-left:18px}.snapshot-metric:last-child{border-right:0;padding-right:0}
+.snapshot-metric span{display:block;color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.snapshot-metric b{display:block;margin-top:8px;color:var(--ivory);font-size:clamp(13px,1.35vw,17px);font-weight:550;overflow-wrap:anywhere}
+.snapshot-metric:nth-child(2){background:radial-gradient(circle at 24% 56%,rgba(240,207,133,.12),transparent 68%)}
+.snapshot-metric:nth-child(2) b,.snapshot-metric:nth-child(3) b{font-size:clamp(17px,2vw,23px)}
+.snapshot-metric:nth-child(2) b{text-shadow:0 0 24px rgba(240,207,133,.32)}
+.snapshot-metric.reward b{color:var(--gold-light)}
+.skeleton{height:12px;background:linear-gradient(90deg,#17140f 25%,#292219 50%,#17140f 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+.skeleton.wide{width:180px}.skeleton.value{height:50px;width:min(340px,100%);margin:26px 0 18px}.skeleton.short{width:260px;max-width:100%}
+@keyframes shimmer{to{background-position:-200% 0}}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);margin-bottom:28px;padding:0 28px;border:1px solid rgba(216,173,87,.16);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(216,173,87,.015));-webkit-backdrop-filter:blur(24px) saturate(125%);backdrop-filter:blur(24px) saturate(125%);box-shadow:inset 0 1px rgba(255,255,255,.06),0 24px 70px rgba(0,0,0,.18);overflow:hidden}
+.dashboard>.card{min-width:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.weight-card,.reward-card{position:relative;min-height:330px;padding:30px 34px 28px 0;display:flex;flex-direction:column}
+.weight-card:before{content:"";position:absolute;width:85%;height:82%;left:-22%;top:5%;background:radial-gradient(circle,rgba(240,207,133,.15),rgba(216,173,87,.04) 46%,transparent 72%);filter:blur(22px);pointer-events:none}.weight-card>*{position:relative}
+.reward-card{padding:34px 0 30px 34px;border-left:1px solid var(--line)}
+.cardtop{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.bamboo-label{display:inline-flex;align-items:center;gap:7px}
+.bamboo-mark{display:inline-block;width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 0 7px rgba(131,184,138,.38))}
+.tag{display:inline-flex;justify-content:center;align-items:center;min-height:25px;max-width:58%;padding:5px 9px;border:1px solid rgba(216,173,87,.3);border-radius:999px;background:rgba(255,255,255,.025);color:var(--ivory-soft)!important;font:550 9px/1.35 "SFMono-Regular",ui-monospace,monospace;letter-spacing:.05em;text-align:center}
+.weight-value,.reward-value{min-width:0;margin:28px 0 5px;color:var(--ivory);font-size:clamp(38px,5.4vw,70px);font-weight:520;line-height:1;letter-spacing:-.065em;overflow-wrap:anywhere}.weight-value{text-shadow:0 0 34px rgba(240,207,133,.34)}
+.reward-value{color:var(--gold-light);font-size:clamp(35px,4.5vw,60px)}
+.weight-unit,.reward-unit{color:var(--muted);font-size:12px}
+.poolshare{display:inline-block;width:max-content;max-width:100%;margin-top:14px;padding-bottom:5px;border-bottom:1px solid var(--gold-deep);color:var(--gold-light);font-size:11px}
+.weight-copy{max-width:520px;margin:26px 0 24px;color:var(--muted);font-size:13px;line-height:1.6}
+.weight-actions,.reward-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.reward-gains{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:27px 0 25px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.reward-gain{padding:14px 0;color:var(--ivory-soft)}
+.reward-gain+ .reward-gain{padding-left:18px;border-left:1px solid var(--line)}
+.reward-gain span{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.12em}
+.reward-gain b{display:block;margin-top:7px;color:var(--ivory);font-size:12px}
+.quickfacts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.fact{min-width:0;padding:22px 20px 22px 0;background:transparent;border-right:1px solid var(--line)}
+.fact:not(:first-child){padding-left:20px}
+.fact:last-child{border-right:0;padding-right:0}
+.fact .label{min-height:2.6em;line-height:1.35}
+.fact b{display:block;margin-top:11px;color:var(--ivory);font-size:clamp(11px,1.13vw,14px);line-height:1.4;letter-spacing:-.035em;overflow-wrap:anywhere}
+.fact small{display:block;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.4}
+.fact.contract b{color:var(--gold-light)}
+.activity{margin:0 0 28px;border:0;border-bottom:1px solid var(--line);background:transparent}
+.activity summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0;cursor:pointer;list-style:none}
+.activity summary::-webkit-details-marker{display:none}
+.activity summary b{display:block;margin-top:5px;font-size:13px;font-weight:550}
+.activity-toggle,.details-toggle{color:var(--gold);font:650 10px "SFMono-Regular",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
+.activity[open] .activity-toggle{font-size:0}.activity[open] .activity-toggle:after{content:"Hide";font-size:10px}
+.activity-list{border-top:1px solid var(--line);padding:6px 0 12px}
+.activity-list>div{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}
+.activity-list>div:last-child{border-bottom:0}.activity-list small{grid-column:1/-1;color:var(--muted)}
+.action-card{margin:0 0 28px;padding:34px 0;border:0;border-top:1px solid var(--gold-deep);border-bottom:1px solid var(--line);border-radius:0;background:transparent;animation:action-in .22s ease both}
+.staking-portal{--portal-line:#25343d;--portal-line-bright:#3f5c69;--portal-blue:#00b7ff;--portal-gold:#f5a800;--gold:var(--portal-gold);--gold-light:#ffd46c;--gold-deep:#7d5c12;--line:var(--portal-line);--line-bright:var(--portal-line-bright);position:relative;isolation:isolate;margin:0 0 34px;padding:28px 28px 2px;border:1px solid rgba(94,141,160,.2);border-radius:26px;background:radial-gradient(circle at 88% 8%,rgba(0,183,255,.09),transparent 38%),linear-gradient(145deg,rgba(10,16,20,.98),rgba(6,8,10,.99));box-shadow:inset 0 1px rgba(255,255,255,.045),0 28px 80px rgba(0,0,0,.22);overflow:hidden}
+.staking-portal:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:84px 84px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.75),transparent 78%);pointer-events:none}
+.staking-portal .wallet-asset-bar{border-color:rgba(0,183,255,.2);background:linear-gradient(135deg,rgba(0,183,255,.07),rgba(255,255,255,.025));box-shadow:0 0 34px rgba(0,183,255,.07),inset 0 1px rgba(255,255,255,.065)}
+.staking-portal .wallet-state{border-color:rgba(94,141,160,.22);background:linear-gradient(145deg,rgba(13,22,27,.92),rgba(8,11,13,.96))}
+.staking-portal .empty-glow:before,.staking-portal .weight-card:before{background:radial-gradient(circle,rgba(0,183,255,.14),rgba(0,183,255,.035) 46%,transparent 72%)}
+.staking-portal .snapshot-metric:nth-child(2){background:radial-gradient(circle at 24% 56%,rgba(0,183,255,.09),transparent 68%)}
+.staking-portal .dashboard{background:linear-gradient(145deg,rgba(13,22,27,.94),rgba(7,10,12,.97));border-color:rgba(94,141,160,.22);box-shadow:inset 0 1px rgba(255,255,255,.05),0 24px 70px rgba(0,0,0,.25)}
+.staking-portal .action-card{padding:30px;border:1px solid var(--portal-line);border-top-color:rgba(0,183,255,.42);border-radius:20px;background:linear-gradient(145deg,#0c1419,#080b0d);box-shadow:inset 0 1px rgba(255,255,255,.045),0 18px 50px rgba(0,0,0,.22)}
+.staking-portal .skeleton{background:linear-gradient(90deg,#10181c 25%,#1c2b32 50%,#10181c 75%);background-size:200% 100%}
+@keyframes action-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.action-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:28px}
+.action-card-head h2{margin:8px 0 0;font-size:clamp(26px,3vw,38px);font-weight:520;letter-spacing:-.035em}
+.close-action{border:0;border-bottom:1px solid var(--line-bright);background:transparent;color:var(--muted);padding:8px 2px;cursor:pointer;font-size:11px}
+.close-action:hover{color:var(--ivory);border-color:var(--gold)}
+.actiongrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.inputbox{margin-top:10px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent}
+.inputline{display:flex;align-items:center;gap:10px}
+.inputline input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--ivory);font:650 clamp(22px,3vw,34px) "SFMono-Regular",ui-monospace,monospace}
+.token{color:var(--gold);font-weight:700}
+.max-button{flex:0 0 auto;border:1px solid var(--line-bright);background:transparent;color:var(--gold-light);padding:8px 10px;border-radius:0;font:650 10px "SFMono-Regular",ui-monospace,monospace;cursor:pointer}
+.max-button:hover{background:var(--gold);color:#171108}
+.balance{margin-top:11px;color:var(--muted);font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+.minimum{margin-top:10px;color:var(--gold);font-size:10px}
+.preview{padding:3px 0 3px 30px;border-left:1px solid var(--line-bright)}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.row span:first-child{color:var(--muted)}
+.row strong{text-align:right;color:var(--ivory);font-size:11px;overflow-wrap:anywhere}
+.row.projected{margin-top:5px;border-color:var(--gold-deep)}
+.row.projected strong{color:var(--gold-light);font-size:13px}
+.actionfoot{display:flex;justify-content:space-between;align-items:center;gap:28px;margin-top:24px}
+.note{max-width:650px;color:var(--muted);font-size:11px;line-height:1.55}
+.action-amount{width:100%;margin:18px 0;padding:14px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ivory);font:600 16px "SFMono-Regular",ui-monospace,monospace}
+.emptyaction h3,.exitquote h3{margin:9px 0;font-size:24px;font-weight:520}
+.emptyaction p,.exit-note,.exit-final{color:var(--muted);font-size:12px;line-height:1.6}
+.exitquote{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(320px,1.3fr);gap:34px;align-items:start}
+.exit-total{margin-top:16px;color:var(--gold-light);font-size:clamp(25px,3.1vw,39px);font-weight:620;letter-spacing:-.04em}
+.exit-breakdown{display:grid;border-top:1px solid var(--line);padding-top:4px}
+.exit-distribution{border-color:var(--gold-deep)}
+.exit-note,.exit-final{grid-column:1/-1;margin:0}
+.exit-final{padding:12px 0;border-top:1px solid var(--line);color:var(--ivory-soft)}
+.exitquote>.button{grid-column:2;justify-self:end}
+.how{margin:72px 0 30px;padding:0;border:0;background:transparent}
+.how-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:30px;padding-bottom:25px;border-bottom:1px solid var(--line-bright)}
+.how h2{margin:10px 0 8px;font-size:clamp(34px,4.4vw,56px);font-weight:500;letter-spacing:-.05em}
+.how-header p{max-width:660px;margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.step{min-width:0;padding:25px 22px 28px 0;border-right:1px solid var(--line);background:transparent}
+.step:not(:first-child){padding-left:22px}.step:last-child{border-right:0;padding-right:0}
+.stepn{display:block;color:var(--gold);font:650 10px "SFMono-Regular",ui-monospace,monospace;letter-spacing:.1em}
+.step b{display:block;margin:20px 0 9px;font-size:14px;font-weight:600}
+.step p{margin:0;color:var(--muted);font-size:12px;line-height:1.68}
+.distribution-details{margin:0 0 70px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent}
+.distribution-details summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 0;cursor:pointer;list-style:none}
+.distribution-details summary::-webkit-details-marker{display:none}
+.distribution-details summary b{display:block;margin-top:6px;font-size:13px;font-weight:550}
+.distribution-details[open] .details-toggle{font-size:0}.distribution-details[open] .details-toggle:after{content:'Close';font-size:10px}
+.distribution-details-body{padding:24px 0 28px;border-top:1px solid var(--line)}
+.distribution-details-body h2{max-width:720px;margin:0 0 12px;font-size:25px;font-weight:520}
+.distribution-details-body p{max-width:900px;margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.celebration-preview{border:0;border-bottom:1px solid var(--gold-deep);background:transparent;color:var(--gold-light);padding:7px 2px;font-size:10px;cursor:pointer;white-space:nowrap}.celebration-preview:hover{border-color:var(--gold);color:var(--ivory)}
+.deposit-celebration{position:fixed;z-index:35;right:max(18px,calc((100vw - 1180px)/2));bottom:20px;width:min(420px,calc(100vw - 32px));pointer-events:none;opacity:0;transform:translateY(18px) scale(.96)}
+.deposit-celebration.is-playing{animation:celebration-shell 6.4s cubic-bezier(.2,.8,.2,1) both}
+.celebration-inner{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:16px;min-height:140px;padding:14px 18px 14px 10px;overflow:hidden;border:1px solid rgba(240,207,133,.4);border-radius:20px;background:rgba(13,12,10,.9);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 30px rgba(216,173,87,.16),inset 0 1px rgba(255,255,255,.08)}
+.celebration-inner:before{content:"";position:absolute;width:180px;height:180px;left:-35px;top:-36px;background:radial-gradient(circle,rgba(240,207,133,.25),rgba(216,173,87,.06) 45%,transparent 72%);filter:blur(10px)}
+.celebration-stage{position:relative;width:96px;height:90px;display:grid;place-items:center}.celebration-panda{position:relative;z-index:2;width:84px;height:84px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}.celebration-bamboo{position:absolute;z-index:4;right:-3px;bottom:-2px;width:43px;height:43px;object-fit:contain;transform:rotate(9deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.42))}.is-playing .celebration-panda{animation:panda-munch 1.8s cubic-bezier(.35,.05,.2,1) both}.is-playing .celebration-bamboo{animation:bamboo-pop 1.45s ease-out both}.is-sleeping .celebration-panda{transform:translateY(5px) rotate(-3deg) scale(.96);filter:drop-shadow(0 3px 8px rgba(0,0,0,.4)) saturate(.82)}.deposit-celebration[data-action="exit"] .celebration-bamboo,.deposit-celebration[data-action="exit"] .bamboo-spark,.deposit-celebration[data-action="claim"] .celebration-bamboo,.deposit-celebration[data-action="claim"] .bamboo-spark{display:none}
+.bamboo-spark{position:absolute;z-index:3;width:5px;height:28px;border-radius:4px;background:linear-gradient(#d7e87b,#719100);box-shadow:0 0 9px rgba(181,212,63,.45);opacity:0}.bamboo-spark:after{content:"";position:absolute;left:-2px;top:10px;width:9px;height:2px;background:#435d00}.is-playing .bamboo-spark{animation:bamboo-feed 1.45s ease-out both}.bamboo-spark.one{right:3px;top:7px;transform:rotate(24deg);animation-delay:.12s}.bamboo-spark.two{right:17px;bottom:2px;transform:rotate(-18deg);animation-delay:.34s}.bamboo-spark.three{left:8px;top:2px;transform:rotate(14deg);animation-delay:.55s}
+.celebration-zzz{position:absolute;z-index:4;right:4px;top:2px;color:var(--gold-light);font:700 11px "SFMono-Regular",ui-monospace,monospace;letter-spacing:.08em;opacity:0;transform:translateY(5px)}.is-sleeping .celebration-zzz{opacity:1;transform:none}
+.celebration-copy{position:relative;z-index:2;min-width:0}.celebration-copy .label{margin-bottom:8px}.celebration-copy strong{display:block;color:var(--gold-light);font-size:clamp(17px,2.5vw,24px);font-weight:650;line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere}.celebration-copy small{display:block;margin-top:7px;color:var(--ivory-soft);font-size:13px;font-weight:650;line-height:1.35}.is-sleeping .celebration-copy small{color:var(--gold-light);font-size:15px}.celebration-receipt{display:inline-flex;align-items:center;min-height:30px;margin-top:8px;color:var(--gold-light);font-size:12px;font-weight:750;text-decoration:none;border-bottom:1px solid var(--gold-deep);pointer-events:auto}.celebration-receipt:hover,.celebration-receipt:focus-visible{color:var(--ivory);border-color:var(--gold)}
+@keyframes celebration-shell{0%{opacity:0;transform:translateY(18px) scale(.96)}10%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(8px) scale(.985)}}
+@keyframes panda-munch{0%{transform:translateY(5px) rotate(-3deg) scale(.96)}18%{transform:translateY(-5px) rotate(2deg) scale(1.04)}34%{transform:translateY(0) rotate(-2deg) scale(1)}48%{transform:translateY(-3px) rotate(2deg) scale(1.03)}63%{transform:translateY(0) rotate(-1deg) scale(1)}100%{transform:translateY(5px) rotate(-3deg) scale(.96)}}
+@keyframes bamboo-feed{0%{opacity:0;translate:24px -14px;scale:.7}22%{opacity:1}70%{opacity:1;translate:0 0;scale:1}100%{opacity:0;translate:-8px 7px;scale:.55}}
+@keyframes bamboo-pop{0%{opacity:0;transform:translate(10px,8px) rotate(18deg) scale(.65)}24%,78%{opacity:1;transform:rotate(9deg) scale(1)}100%{opacity:.72;transform:rotate(7deg) scale(.94)}}
+@keyframes zzz-in{to{opacity:1;transform:translateY(0)}}
+.modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;overflow:auto;background:rgba(0,0,0,.88)}
+.modal.open{display:grid}
+.modalbox{width:min(570px,calc(100vw - 32px));max-width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:30px;border:1px solid rgba(216,173,87,.3);border-radius:22px;background:rgba(13,12,10,.84);-webkit-backdrop-filter:blur(28px) saturate(135%);backdrop-filter:blur(28px) saturate(135%);box-shadow:0 28px 90px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.07)}
+.modalbox h3{margin:18px 0 8px;font-size:25px;font-weight:520}
+.modalbox p{color:var(--muted);font-size:13px;line-height:1.6}
+.modalbox h3,.modalbox p,.demo,.receipt,.receipt a{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.wallet-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
+.wallet-choices .button{min-height:50px}
+.txsteps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;margin:20px 0;list-style:none}
+.txsteps li{display:flex;align-items:center;justify-content:center;min-height:48px;padding:11px;border:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center}
+.txsteps li.active{border-color:var(--gold);color:var(--gold-light)}
+.txsteps li.done{background:var(--gold);border-color:var(--gold);color:#171108}
+.demo,.receipt{padding:13px;border:1px solid var(--line);color:var(--gold-light);font-size:10px;line-height:1.5}
+.receipt a{display:inline-block;margin-top:10px;color:var(--gold-light)}
+.receipt span:last-child{display:block;margin-top:8px;color:var(--muted)}
+.modalactions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px}
+.sound-toggle,.effects-toggle{position:fixed;z-index:35;left:18px;min-height:42px;padding:10px 15px;border:1px solid rgba(0,183,255,.38);border-radius:999px;background:rgba(7,12,15,.86);-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);box-shadow:0 12px 36px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.06);color:var(--ivory);font:700 10px/1 "SFMono-Regular",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.effects-toggle{bottom:calc(18px + env(safe-area-inset-bottom))}.sound-toggle{bottom:calc(68px + env(safe-area-inset-bottom))}
+.sound-toggle:hover,.sound-toggle:focus-visible,.effects-toggle:hover,.effects-toggle:focus-visible{border-color:var(--gold);color:var(--gold-light)}
+.sound-toggle[data-audio-state="blocked"]{border-color:var(--gold);color:var(--gold-light)}
+.sound-toggle:disabled{opacity:.5;cursor:not-allowed}
+footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area-inset-bottom));color:var(--muted)}
+.footer-content{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;font-size:10px}
+.footer-links{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+.footer-links a{color:var(--gold-light);font-size:11px;font-weight:700;text-decoration:none}
+.footer-links a:hover{color:var(--gold-light)}
+::selection{background:var(--gold);color:#171108}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.deposit-celebration.is-playing{opacity:1;transform:none}.deposit-celebration.is-sleeping .celebration-zzz{opacity:1;transform:none}}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr minmax(200px,.48fr);min-height:290px;gap:24px}.hero h1{font-size:clamp(43px,6.4vw,58px)}
+  #emptyState{grid-template-columns:180px minmax(0,1fr)}#emptyState .state-actions{grid-column:1/-1;justify-content:flex-start}
+  .protocol-strip{grid-template-columns:1fr 1fr}.protocol-strip>div{border-bottom:1px solid var(--line)}.protocol-strip>div:nth-child(2){border-right:0}.protocol-strip>div:nth-last-child(-n+2){border-bottom:0}.protocol-strip>div:nth-child(3){padding-left:0}
+  .dashboard{grid-template-columns:1fr}.weight-card,.reward-card{padding:30px 0}.reward-card{border-left:0;border-top:1px solid var(--line)}
+  .actiongrid{grid-template-columns:1fr;gap:26px}.preview{padding:18px 0 0;border-left:0;border-top:1px solid var(--line-bright)}
+  .steps{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}.step:nth-child(3){padding-left:0}
+}
+@media(max-width:700px){
+  .wrap{width:calc(100% - 32px)}.navlinks{display:none}.staking-portal{padding:22px 20px 2px;border-radius:22px}.hero{grid-template-columns:minmax(0,1fr) 100px;min-height:240px;padding:22px 0 20px}.hero-art{min-height:150px;border-top:0}.hero-art:before{display:none}.hero-art:after{bottom:0}.hero-logo{width:min(100%,120px)}.hero-caption{display:none}
+  .market-strip{grid-template-columns:1fr 1fr}.market-cell{padding:16px 14px 16px 0}.market-cell+.market-cell{padding-left:14px;padding-right:0;border-right:0}.market-source{grid-column:1/-1;min-width:0;padding:11px 0;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;border-top:1px solid var(--line)}
+  .wallet-asset-bar{align-items:flex-start}.wallet-state,#emptyState{grid-template-columns:1fr;align-items:start}.empty-glow{padding:8px 0 18px;border-right:0;border-bottom:1px solid var(--line)}#emptyState .state-actions{grid-column:1}.state-actions{justify-content:flex-start}.position-snapshot{grid-template-columns:1fr 1fr}.snapshot-metric:nth-child(3){border-right:0}.snapshot-metric:nth-child(n+4){border-top:1px solid var(--line)}.snapshot-metric:nth-child(4){padding-left:0}
+  .quickfacts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact:nth-child(3){padding-left:0}
+  .how-header{grid-template-columns:1fr;align-items:start}.exitquote{grid-template-columns:1fr}.exitquote>.button{grid-column:1;justify-self:stretch}
+  .footer-content{grid-template-columns:1fr;text-align:center}.footer-links{order:2}.footer-content>.mono{order:3}
+}
+@media(max-width:520px){
+  .dashboard-market-panel{position:fixed;top:calc(108px + env(safe-area-inset-top));left:12px;right:12px;width:auto}.dashboard-market summary{min-height:40px;padding:9px 10px;font-size:10px}.position-snapshot{grid-template-columns:1fr 1fr}.snapshot-caption{align-items:flex-start;flex-direction:column;gap:5px}.snapshot-metric,.snapshot-metric:not(:nth-child(2)){padding:13px 10px 13px 0;border-top:1px solid var(--line)}.snapshot-metric:nth-child(odd){padding-left:10px;padding-right:0}
+  body{padding-bottom:env(safe-area-inset-bottom)}.wrap{width:calc(100% - 24px)}.topnote{font-size:9px;line-height:1.5}.nav{height:auto;min-height:72px;padding-top:env(safe-area-inset-top)}.nav>.wrap{gap:8px}.brand{gap:8px}.brand-logo{width:40px;height:40px}.brand-copy{flex-direction:column;align-items:flex-start;gap:3px}.brand-copy strong{font-size:16px}.brand-copy span{display:block;font-size:8px}.wallet-connect{min-width:124px;max-width:142px;padding:9px 8px;font-size:10px}
+  .hero{min-height:auto;grid-template-columns:1fr;padding:22px 0 20px}.hero h1{font-size:clamp(38px,12vw,49px)}.hero-lead{font-size:14px}.hero-actions{display:grid;grid-template-columns:1fr 1fr}.hero-actions .button,.hero-link{width:100%;justify-content:center;margin-left:0}.hero-link{font-size:10px;padding-left:2px;padding-right:2px}.hero-art{display:none}
+  .market-strip{margin-bottom:20px}.market-cell b{font-size:15px}.market-cell:nth-child(2) b{font-size:12px;letter-spacing:-.04em}.market-cell small{font-size:9px}.market-change{display:block;margin:6px 0 0}.market-source{font-size:9px}
+  .protocol-strip{grid-template-columns:1fr}.protocol-strip>div{padding:17px 0!important;border-right:0!important;border-bottom:1px solid var(--line)!important}.protocol-strip>div:last-child{border-bottom:0!important}
+  .wallet-asset-bar{padding:16px;flex-direction:column;gap:12px;border-radius:16px}.wallet-asset-meta{align-items:flex-start;text-align:left}.wallet-asset-bar b{font-size:24px}.wallet-state{padding:22px 16px;min-height:180px;border-radius:18px}.wallet-state h2{font-size:28px}.wallet-state p{font-size:13px}.state-actions{width:100%;display:grid;grid-template-columns:1fr}.state-actions .button{width:100%}
+  .dashboard{padding:0 16px;border-radius:18px}
+  .weight-card,.reward-card{min-height:auto;padding:25px 0}.weight-value,.reward-value{font-size:clamp(33px,12vw,47px)}.reward-value{font-size:clamp(32px,10.5vw,42px)}.cardtop{align-items:flex-start}.tag{max-width:54%;font-size:8px}.weight-actions,.reward-actions{display:grid;grid-template-columns:1fr}.weight-actions .button,.reward-actions .button{width:100%}
+  .quickfacts{grid-template-columns:1fr}.fact,.fact:not(:first-child){padding:18px 0;border-right:0;border-bottom:1px solid var(--line)}.fact:last-child{border-bottom:0}.fact .label{min-height:0}
+  .staking-portal{margin-left:-2px;margin-right:-2px;padding:16px 12px 2px;border-radius:18px}.staking-portal .action-card{padding:22px 14px}.action-card{padding:27px 0}.action-card-head{margin-bottom:22px}.actionfoot{align-items:flex-start;flex-direction:column}.actionfoot .button{width:100%}.inputline{gap:7px}.inputline input{font-size:20px}.max-button{padding:9px 8px}.row{gap:10px}.row strong{text-align:right}
+  .steps{grid-template-columns:1fr}.step,.step:not(:first-child){padding:20px 0;border-right:0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}.how{margin-top:52px}.how h2{font-size:39px}
+  .distribution-details summary{padding:17px 0}.distribution-details-body{padding:20px 0 24px}
+  .sound-toggle,.effects-toggle{left:12px;min-height:40px;padding:9px 12px}.effects-toggle{bottom:calc(12px + env(safe-area-inset-bottom))}.sound-toggle{bottom:calc(62px + env(safe-area-inset-bottom))}.wallet-choices,.wallet-choices.mobile-wallet-choices{grid-template-columns:1fr}.wallet-choices .button{min-height:52px}.modal{align-items:start;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}.modalbox{width:100%;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:20px}.modalactions{display:grid;grid-template-columns:1fr}.modalactions .button{width:100%;min-height:48px}.deposit-celebration{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100vw - 24px)}.celebration-inner{grid-template-columns:78px minmax(0,1fr);gap:11px;min-height:100px;padding:10px 13px 10px 8px}.celebration-stage{width:78px;height:78px}.celebration-panda{width:72px;height:72px}.celebration-copy strong{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div class="topnote" role="status"><strong>X1 MAINNET</strong> Connected actions use the deployed protocol with transaction review and finalized verification.</div>
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#protocol" aria-label="Panda Drip home"><img class="brand-logo" src="assets/panda-drip-logo.svg" alt=""><span class="brand-copy"><strong>X1P</strong><span>Panda Drip</span></span></a>
+    <div class="nav-actions"><div class="navlinks"><a href="#position">Position</a><a href="#how">Mechanics</a><a href="#ecosystem">Ecosystem</a></div><details class="dashboard-market"><summary>Market</summary><div class="dashboard-market-panel"><a href="https://x1scr.xyz/token/7nEco1MkUtvGPhPRB6VfZZ1Hb8WyTxi9pUNSQevQtu1g?pool=2YxJ2gyBL96ucHbK52zCURuPcjkwZ6D4zzAy6ofxThML" target="_blank" rel="noopener noreferrer">Panda chart on X1Scr<small>Price, pool and market activity ↗</small></a><a href="https://app.xdex.xyz/swap" target="_blank" rel="noopener noreferrer">Swap on XDEX<small>Open the X1 swap interface ↗</small></a></div></details><button id="connectWallet" class="button wallet-connect" type="button">Connect wallet</button></div>
+  </div>
+</nav>
+<aside id="persistentReceipt" class="persistent-receipt wrap" aria-live="polite" hidden><span id="persistentReceiptStatus" class="persistent-receipt-status">Submitted</span><strong id="persistentReceiptTitle" class="persistent-receipt-title">Latest Panda Drip transaction</strong><a id="persistentReceiptExplorer" href="#" target="_blank" rel="noopener noreferrer">View on X1Bench ↗</a><button id="dismissPersistentReceipt" type="button" aria-label="Dismiss saved transaction receipt">×</button></aside>
+<main class="wrap">
+  <section class="hero" id="protocol">
+    <div class="hero-copy">
+      <span class="eyebrow">Panda Drip</span>
+      <h1 class="split-title"><span>Stake X1P.</span><span>Earn BAMBOO.</span><span>Relax ’n divs.</span></h1>
+      <p class="hero-lead"><strong>Feed the panda. Let the drip work.</strong> Stake X1P, build BAMBOO weight, and watch activity-driven Sleepy Yield from one clear position view.</p>
+      <div class="hero-actions"><button class="button primary" type="button" data-wallet-menu>Connect wallet</button><a class="hero-link" href="#how">Explore the mechanics</a></div>
+    </div>
+    <figure class="hero-art"><img class="hero-logo" src="assets/panda-drip-logo.svg" alt="X1P" width="640" height="640"></figure>
+  </section>
+  <section class="market-strip" aria-label="Live X1P market" aria-live="polite">
+    <div class="market-cell market-price"><span class="label">Live X1P price</span><b id="marketPrice" class="mono">Loading…</b><span id="marketChange" class="market-change" data-direction="flat">—</span></div>
+    <div class="market-cell"><span class="label">X1P : XNT ratio</span><b id="marketRatio" class="mono">Loading live ratio…</b><small id="marketInverse">Verifying the pinned X1P/XNT pool</small></div>
+    <div class="market-source"><a href="https://x1.ninja/pair/AJZSgxotjjCVFsSPFJfigBd5Staar5BNhvc2eGCcUEsQ" target="_blank" rel="noopener noreferrer">X1.Ninja source</a><small id="marketUpdated">Loading live market data</small></div>
+  </section>
+  <section class="staking-portal" aria-label="Panda Drip staking portal">
+  <section id="walletAssetBar" class="wallet-asset-bar" hidden aria-live="polite">
+    <div><span class="label">Connected wallet · X1P balance</span><b id="connectedWalletBalance" class="mono">Reading finalized balance…</b></div>
+    <div class="wallet-asset-meta"><span id="connectedWalletAddress" class="mono"></span><small id="walletBalanceSource">Verifying standard SPL X1P accounts on X1 Mainnet</small></div>
+  </section>
+  <section id="disconnectedState" class="card wallet-state">
+    <div><span class="label">Position overview</span><h2>Your BAMBOO and rewards.</h2><p>Connect to replace this clearly labeled example with your verified BAMBOO and claimable X1P. Connecting alone never creates a transaction.</p></div>
+    <div class="state-actions"><button id="viewExample" class="button primary" type="button">View full example position</button></div>
+    <div class="position-snapshot" aria-label="Example position snapshot">
+      <div class="snapshot-caption"><span class="label">Example snapshot · not connected</span><small>Static illustration · no live wallet data</small></div>
+      <div class="snapshot-metric"><span>BAMBOO</span><b class="mono">1,284.375</b></div>
+      <div class="snapshot-metric reward"><span>Sleepy Yield</span><b class="mono">42.681000000 X1P</b></div>
+      <div class="snapshot-metric"><span>Redeemable principal</span><b class="mono">1,284.375 X1P</b></div>
+      <div class="snapshot-metric"><span>Current exit payout</span><b class="mono">1,327.056 X1P</b></div>
+    </div>
+  </section>
+  <section id="loadingState" class="card wallet-state" hidden aria-live="polite" aria-label="Loading position"><div><div class="skeleton wide"></div><div class="skeleton value"></div><div class="skeleton short"></div></div></section>
+  <section id="emptyState" class="card wallet-state" hidden><div id="walletAddress" class="wallet-address mono" hidden></div><div class="empty-glow"><span class="label bamboo-label">Your BAMBOO <img class="bamboo-mark" src="assets/bamboo-icon.png" alt=""></span><b class="mono">0.000</b><small>No active position</small></div><div><span class="label">Connected position</span><h2>Start building BAMBOO.</h2><p>This wallet has no Panda Drip position yet. Enter with at least 1 X1P to begin.</p></div><div class="state-actions"><button class="button primary" type="button" data-action-target="deposit">Add X1P</button><button id="disconnectWallet" class="button" type="button">Disconnect</button></div></section>
+  <section class="dashboard" id="position" hidden>
+    <article class="card weight-card"><div class="cardtop"><span class="label bamboo-label">Your BAMBOO <img class="bamboo-mark" src="assets/bamboo-icon.png" alt=""></span><span class="tag">Simulated · not connected</span></div><div class="weight-value mono">1,284.375</div><div class="weight-unit">BAMBOO</div><span class="poolshare">7.672% of simulated pool</span><p class="weight-copy">BAMBOO determines your share of future activity distributions. It is internal accounting, while your displayed principal remains redeemable in X1P.</p><div class="weight-actions"><button class="button primary" type="button" data-action-target="deposit">Add X1P</button><button class="button ghost" type="button" data-action-target="exit">Review exit</button></div></article>
+    <article class="card reward-card"><div class="cardtop"><span class="label">Sleepy Yield</span><span class="tag">Simulated position · wallet not connected</span></div><div class="reward-value mono">42.681000000</div><div class="reward-unit">X1P available now</div><div class="reward-gains"><div class="reward-gain"><span>Today</span><b class="mono">+0.842 X1P</b></div><div class="reward-gain"><span>Lifetime dividends</span><b class="mono">360.773 X1P</b></div></div><div class="reward-actions"><button class="button primary" type="button" data-action-target="reinvest">Reinvest rewards</button><button class="button" type="button" data-action-target="claim">Claim X1P</button></div></article>
+    <div class="card quickfacts"><div class="fact"><span class="label">Redeemable principal</span><b class="mono">1,284.375 X1P</b><small>Returned when you exit</small></div><div class="fact"><span class="label">Deferred exit dividend</span><b class="mono">71.354 X1P</b><small>Paid to remaining holders on exit</small></div><div class="fact"><span class="label">Current exit payout</span><b class="mono">1,327.056 X1P</b><small>Principal + claimable rewards</small></div><div class="fact contract"><span class="label">Contract balance</span><b class="mono">18,462.500 X1P</b><small>Example global balance</small></div></div>
+  </section>
+  <section class="protocol-strip" aria-label="Protocol facts">
+    <div><span class="label">Asset</span><b>X1P only</b><small>No additional wallet token is created.</small></div>
+    <div><span class="label">Entry</span><b>2% distributed now</b><small>To existing BAMBOO.</small></div>
+    <div><span class="label">Reserve</span><b>2% held for exit</b><small>Funded when the position begins.</small></div>
+    <div><span class="label">Position</span><b>96% BAMBOO</b><small>Also redeemable principal.</small></div>
+  </section>
+  <details id="activityHistory" class="card activity" hidden><summary><span><span class="label">Position activity</span><b>Recent X1P movements</b></span><span class="activity-toggle">Show</span></summary><div class="activity-list"><div><span>Dividend received</span><b class="mono">+0.842000000 X1P</b><small>Example · today</small></div><div><span>Reinvested</span><b class="mono">−25.000000000 X1P</b><small>Example · 3 days ago</small></div><div><span>Deposited</span><b class="mono">+1,000.000000000 X1P</b><small>Example · 18 days ago</small></div></div></details>
+  <section id="actionCard" class="card action-card" hidden aria-labelledby="actionTitle">
+    <div class="action-card-head"><div><span class="label">Example action</span><h2 id="actionTitle">Add X1P</h2></div><button id="closeAction" class="close-action" type="button" aria-label="Close action">Close</button></div>
+    <div id="depositPanel"><div class="actiongrid"><div><div class="label">X1P to deposit</div><div class="inputbox"><div class="inputline"><input id="amount" value="10.000000000" inputmode="decimal" maxlength="21" aria-label="Deposit amount" aria-describedby="validation"><button id="maxDeposit" class="max-button" type="button">Max</button><span class="token">X1P</span></div><div id="walletBalance" class="balance">Example wallet balance · 1,920.450000000 X1P</div></div><div class="minimum">Minimum deposit · 1 X1P</div></div><div class="preview"><div class="row"><span>You deposit</span><strong id="send">10.000000000 X1P</strong></div><div class="row"><span>To holders now · 2%</span><strong id="immediate">0.200000000 X1P</strong></div><div class="row"><span>Reserved for your exit · 2%</span><strong id="deferred">0.200000000 X1P</strong></div><div class="row"><span>New BAMBOO</span><strong id="weight">9.600000000</strong></div><div class="row"><span>New redeemable principal</span><strong id="principal">9.600000000 X1P</strong></div><div class="row projected"><span>Your BAMBOO after deposit</span><strong id="projectedWeight">1,293.975000000</strong></div></div></div><div class="actionfoot"><span class="note" id="validation" aria-live="polite">Existing BAMBOO receives the immediate distribution. New BAMBOO begins participating after this deposit.</span><button id="previewDepositCelebration" class="celebration-preview" type="button" data-preview-deposit-celebration>Preview panda reaction</button><button id="previewBtn" class="button primary" type="button">Deposit X1P</button></div></div>
+    <div id="otherPanel" hidden></div>
+  </section>
+  </section>
+  <section class="card how" id="how"><div class="how-header"><div><span class="label">Transparent mechanics</span><h2>Four actions. One asset.</h2><p>No additional tokens are created. BAMBOO is internal, non-transferable staking weight—not a separate token.</p></div><span class="tag">Activity-driven · no guaranteed return</span></div><div class="steps"><div class="step"><span class="stepn">01 / Enter</span><b>Enter with X1P</b><p>At entry, a 2% entry fee is distributed immediately to existing BAMBOO, while a 2% exit fee is locked in the contract's exit escrow. The remaining 96% becomes redeemable principal and BAMBOO.</p></div><div class="step"><span class="stepn">02 / Build</span><b>Build BAMBOO</b><p>Your BAMBOO determines your share of future deposit, reinvestment and exit distributions.</p></div><div class="step"><span class="stepn">03 / Choose</span><b>Claim or reinvest</b><p>Claim rewards as X1P with no fee, or reinvest at 4% to add more BAMBOO.</p></div><div class="step"><span class="stepn">04 / Exit</span><b>Exit to X1P</b><p>No new exit fee is taken when you leave. The 2% stays in escrow until your exit, then goes to remaining BAMBOO. The final player receives residual escrow and rounding dust.</p></div></div></section>
+  <details class="distribution-details"><summary><span><span class="label">Where distributions come from</span><b>View activity and return details</b></span><span class="details-toggle" aria-hidden="true">Expand</span></summary><div class="distribution-details-body"><h2>Deposits are not the only activity that distributes X1P.</h2><p>Distributions are funded by participant deposits, reinvestments, and exits. Continuous new deposits are not required: exit reserves funded when players entered can still be distributed as players leave. Panda Drip creates no external yield, returns are not guaranteed, and outcomes depend on the order, size, and timing of participant actions. Across all players, gains above contributed principal come from X1P contributed by other players.</p></div></details>
+</main>
+<footer id="ecosystem"><div class="wrap footer-content"><span>Panda Drip</span><div class="footer-links" aria-label="X1PANDA community and Synthara AI ecosystem"><a href="https://t.me/X1PANDA" target="_blank" rel="noopener noreferrer">Telegram @X1PANDA ↗</a><a href="https://synthara-ai.vercel.app" target="_blank" rel="noopener noreferrer">Synthara AI ↗</a><a href="https://moltlab.vercel.app" target="_blank" rel="noopener noreferrer">MoltLab ↗</a><a href="https://x1bench.vercel.app/#7nEco1MkUtvGPhPRB6VfZZ1Hb8WyTxi9pUNSQevQtu1g" target="_blank" rel="noopener noreferrer">X1Bench ↗</a></div><span class="mono">X1P in · X1P out</span></div></footer>
+<audio id="pandaDripTheme" preload="none" playsinline><source src="assets/panda-drip-theme.mp3?v=439b38ce1eff" type="audio/mpeg"></audio>
+<audio id="bambooCrunch" preload="auto" playsinline><source src="assets/panda-crunch.mp3?v=13e717a8994a" type="audio/mpeg"></audio>
+<audio id="exitWhoosh" preload="auto" playsinline><source src="assets/panda-exit-whoosh.mp3?v=0f4231cacc89" type="audio/mpeg"></audio>
+<audio id="dashboardButtonSound" preload="auto" playsinline><source src="assets/dashboard-button.mp3?v=6a655ca16b02" type="audio/mpeg"></audio>
+<audio id="exitButtonSound" preload="auto" playsinline><source src="assets/exit-button.mp3?v=3084f38708f1" type="audio/mpeg"></audio>
+<button id="effectsToggle" class="effects-toggle" type="button" aria-label="Mute Panda Drip sound effects" aria-pressed="true">FX on</button>
+<button id="soundToggle" class="sound-toggle" type="button" aria-label="Continue Panda Drip theme" aria-pressed="false" hidden>Play sound</button>
+<div id="depositCelebration" class="deposit-celebration" role="status" aria-live="polite" hidden><div class="celebration-inner"><div class="celebration-stage" aria-hidden="true"><img class="celebration-panda" src="assets/panda-drip-logo.svg" alt=""><img class="celebration-bamboo" src="assets/bamboo-icon.png" alt=""><i class="bamboo-spark one"></i><i class="bamboo-spark two"></i><i class="bamboo-spark three"></i><span class="celebration-zzz">Zzz</span></div><div class="celebration-copy"><span id="celebrationEyebrow" class="label">Deposit confirmed</span><strong id="celebrationAmount" class="mono">+0.000000000 BAMBOO</strong><small id="celebrationNote">Verified X1P deposit · position updated</small><a id="celebrationReceipt" class="celebration-receipt" hidden target="_blank" rel="noopener noreferrer">View on X1Bench ↗</a></div></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true"><div class="modalbox"><span class="label">X1 Mainnet · X1P preview</span><h3 id="modalTitle"></h3><p id="modalText"></p><div id="walletChoices" class="wallet-choices" hidden><button id="connectX1" class="button primary" type="button">X1 Wallet</button><button id="connectBackpack" class="button" type="button">Backpack</button></div><ol id="transactionSteps" class="txsteps"><li class="active">Review</li><li>Sign in wallet</li><li>Processing</li><li>Confirmed</li></ol><div id="receipt" class="receipt" hidden><span class="label">Receipt status</span><div id="receiptChanges"></div><span id="receiptPending">The X1Bench link appears with the confirmed result.</span></div><div id="transactionSafety" class="demo mono">TRANSACTIONS DISABLED · PREVIEW ONLY</div><div class="modalactions"><button id="advanceTransaction" class="button primary" type="button">Preview flow</button><button id="closeModal" class="button" type="button">Close</button></div></div></div>
+<script src="profiles.js?v=f1224fdaa444"></script>
+<script src="config.js?v=8b4ca26d338f"></script>
+<script src="pandadrip-client.js?v=671b4e091ed4"></script>
+<script src="mobile-x1-provider.js?v=mobile-x1-mainnet-1"></script>
+<script src="app.js?v=mobile-x1-mainnet-1"></script>
+<script src="audio.js?v=2"></script>
+</body>
+</html>

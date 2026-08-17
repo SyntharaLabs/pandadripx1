@@ -4,6 +4,8 @@
 *.png
 !drip/assets/bamboo-icon.png
 !drip/assets/bamboo-diffuse-background.png
+!drip-mobile/assets/bamboo-icon.png
+!drip-mobile/assets/bamboo-diffuse-background.png
 *.md
 *.test.js
 assets/panda-blue-coin.jpg

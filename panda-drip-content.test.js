@@ -37,10 +37,12 @@ test('homepage flashlight stays subtle with only a slight brightness and color l
   assert.doesNotMatch(flashlight, /rgba\(255,255,255,\.16\)|drop-shadow/);
 });
 
-test('allows only the reviewed dashboard bamboo PNGs through Vercel packaging', () => {
+test('allows only the reviewed desktop and mobile bamboo PNGs through Vercel packaging', () => {
   assert.match(vercelIgnore, /^\*\.png$/m);
   assert.match(vercelIgnore, /^!drip\/assets\/bamboo-icon\.png$/m);
   assert.match(vercelIgnore, /^!drip\/assets\/bamboo-diffuse-background\.png$/m);
+  assert.match(vercelIgnore, /^!drip-mobile\/assets\/bamboo-icon\.png$/m);
+  assert.match(vercelIgnore, /^!drip-mobile\/assets\/bamboo-diffuse-background\.png$/m);
 });
 
 test('allows the official X1 secure websocket so consecutive transactions release without refresh', () => {
