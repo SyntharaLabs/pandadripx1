@@ -77,7 +77,7 @@ a{color:inherit}
 .split-title span{display:block;white-space:nowrap}
 .hero-lead{max-width:620px;margin:0;color:var(--ivory-soft);font-size:clamp(15px,1.45vw,18px);line-height:1.5;letter-spacing:-.01em}
 .hero-lead strong{color:var(--ivory);font-weight:550}
-.hero-contract{width:max-content;max-width:100%;margin-top:18px;padding:12px 16px;border-left:2px solid var(--gold);background:rgba(216,173,87,.055)}.hero-contract b{display:block;margin-top:5px;color:var(--gold-light);font-size:clamp(20px,2.4vw,30px);font-weight:580}.hero-contract small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.hero-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,620px);margin-top:18px}.hero-contract{min-width:0;padding:12px 16px;border-left:2px solid var(--gold);background:rgba(216,173,87,.055)}.hero-contract b{display:block;margin-top:5px;color:var(--gold-light);font-size:clamp(20px,2.4vw,30px);font-weight:580}.hero-contract small{display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.35}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .hero-link{min-height:44px;display:inline-flex;align-items:center;padding:10px 4px;margin-left:8px;color:var(--ivory-soft);font-size:12px;text-decoration:none;border-bottom:1px solid var(--gold-deep)}
 .hero-link:hover{color:var(--gold-light);border-color:var(--gold)}
@@ -275,7 +275,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
   .steps{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}.step:nth-child(3){padding-left:0}
 }
 @media(max-width:700px){
-  .wrap{width:calc(100% - 32px)}.navlinks{display:none}.staking-portal{padding:22px 20px 2px;border-radius:22px}.hero{grid-template-columns:minmax(0,1fr) 100px;min-height:240px;padding:22px 0 20px}.hero-art{min-height:150px;border-top:0}.hero-art:before{display:none}.hero-art:after{bottom:0}.hero-logo{width:min(100%,120px)}.hero-caption{display:none}
+  .wrap{width:calc(100% - 32px)}.navlinks{display:none}.staking-portal{padding:22px 20px 2px;border-radius:22px}.hero{grid-template-columns:minmax(0,1fr) 100px;min-height:240px;padding:22px 0 20px}.hero-stats{grid-template-columns:1fr}.hero-art{min-height:150px;border-top:0}.hero-art:before{display:none}.hero-art:after{bottom:0}.hero-logo{width:min(100%,120px)}.hero-caption{display:none}
   .market-strip{grid-template-columns:1fr 1fr}.market-cell{padding:16px 14px 16px 0}.market-cell+.market-cell{padding-left:14px;padding-right:0;border-right:0}.market-source{grid-column:1/-1;min-width:0;padding:11px 0;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;border-top:1px solid var(--line)}
   .wallet-asset-bar{align-items:flex-start}.wallet-state,#emptyState{grid-template-columns:1fr;align-items:start}.empty-glow{padding:8px 0 18px;border-right:0;border-bottom:1px solid var(--line)}#emptyState .state-actions{grid-column:1}.state-actions{justify-content:flex-start}.position-snapshot{grid-template-columns:1fr 1fr}.snapshot-metric:nth-child(3){border-right:0}.snapshot-metric:nth-child(n+4){border-top:1px solid var(--line)}.snapshot-metric:nth-child(4){padding-left:0}
   .quickfacts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact:nth-child(3){padding-left:0}
@@ -314,7 +314,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
       <span class="eyebrow">Panda Drip</span>
       <h1 class="split-title"><span>Stake X1P.</span><span>Earn BAMBOO.</span><span>Relax ’n divs.</span></h1>
       <p class="hero-lead"><strong>Feed the panda. Let the drip work.</strong> Stake X1P, build BAMBOO weight, and watch activity-driven Sleepy Yield from one clear position view.</p>
-      <div class="hero-contract" aria-live="polite"><span class="label">Contract balance</span><b id="heroContractBalance" class="mono">Connect to load</b><small>Live global game balance</small></div>
+      <div class="hero-stats" aria-label="Live Panda Drip contract stats" aria-live="polite"><div class="hero-contract"><span class="label">Contract balance</span><b id="heroContractBalance" class="mono">Connect to load</b><small>Live global game balance</small></div><div class="hero-contract"><span class="label">Active wallets</span><b id="heroActiveWallets" class="mono">Loading…</b><small id="heroActiveWalletsStatus">Unique wallets with an open Panda Drip position</small></div></div>
       <div class="hero-actions"><button class="button primary" type="button" data-wallet-menu>Connect wallet</button><a class="hero-link" href="#how">Explore the mechanics</a></div>
     </div>
     <figure class="hero-art"><img class="hero-logo" src="assets/panda-drip-logo.svg" alt="X1P" width="640" height="640"></figure>
@@ -376,6 +376,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
 <script src="profiles.js?v=f1224fdaa444"></script>
 <script src="config.js?v=8b4ca26d338f"></script>
 <script src="pandadrip-client.js?v=adf6917e5dd5"></script>
+<script src="stats.js?v=bc48e679bff1"></script>
 <script src="app.js?v=ff5971b932bf"></script>
 <script src="audio.js?v=2"></script>
 </body>

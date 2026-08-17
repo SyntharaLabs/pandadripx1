@@ -454,6 +454,6 @@ test('mobile Backpack requests X1 Mainnet while keeping strict post-connect vali
 test('desktop application and wallet client remain byte-identical while the routing entry is pinned', () => {
   assert.equal(sha256('drip/app.js'), 'ff5971b932bf0d84529f821292c753e3e3b56a781e0a36ad3ac0ba8427096b9e');
   assert.equal(sha256('drip/pandadrip-client.js'), 'adf6917e5dd527335ac3125d87668e1fdab4e1c08aaa9cdffc2c4f9bc75cd269');
-  assert.equal(sha256('drip/index.html'), 'd4e6c2daf99de7d810d3d1aa775ece74c14a150a6e06a82763c14d8772bcc958');
+  assert.equal(sha256('drip/index.html'), 'acd2435f2a79a8acdb8b86e1c4b9c449c7442b145395c54df8ceb8420ec6edc5');
   assert.equal(sha256('drip/mobile-route.js'), '1bb1d87e5809885499e131fd908439150e4571434e37c1ecf9c3bdd1fbae9723');
 });

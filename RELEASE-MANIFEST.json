@@ -1,12 +1,12 @@
 {
   "format": "pandadripx1-source-tree-v1",
   "production_url": "https://pandadripx1.vercel.app",
-  "production_deployment": "dpl_CtGAiMgJCCH6Z3DXaSU1JBsntiwE",
+  "production_deployment": "dpl_EjokSCa6rfJH2JWq7RHNC1WUWXts",
   "snapshot_date": "2026-08-17",
   "manifest_excluded_from_tree_identity": true,
-  "file_count": 55,
-  "total_bytes": 26297093,
-  "tree_sha256": "fc6514f3444271964d2033b927df612e65ba4f449b80a1f87d240ef9ccd80d10",
+  "file_count": 64,
+  "total_bytes": 26334760,
+  "tree_sha256": "31f12a6bfb1eacd4fc81f055d7099f7e936f50e4776243c61781b3f2e87b5615",
   "files": [
     {
       "path": ".gitignore",
@@ -19,9 +19,19 @@
       "sha256": "08d1c8322c4ed05814cc3fe82f1d65b43e4d85e183b9adef4665be73627a5939"
     },
     {
+      "path": "DESKTOP-PRODUCTION-HASHES.sha256",
+      "bytes": 418,
+      "sha256": "dd45eb610e7b0e02008b9f2c1d453c93c81c6389c3edde4cb73d2baf7dbc3446"
+    },
+    {
       "path": "README.md",
       "bytes": 1044,
       "sha256": "54646b408b2c36838b8473e6f0307003b978f8b6f6a10ee4aa5c268f34641269"
+    },
+    {
+      "path": "api/pandadrip-stats.js",
+      "bytes": 2583,
+      "sha256": "8b9b35b3247f0f9a8d8a8ac2bd0b265863bd15e27817e91cfb0b1ac95e209e2f"
     },
     {
       "path": "api/x1p-market.js",
@@ -49,99 +59,14 @@
       "sha256": "c759891a15caca85c5445133f07067976c27feb34b7dcdf467e94f5ed4a5d06e"
     },
     {
-      "path": "drip-mobile/BUILD-METADATA.json",
-      "bytes": 189,
-      "sha256": "8e772d274d54aae21265025a2b432cf26a9377de85281d1be2d5514e17c7b412"
+      "path": "dashboard-typography.test.js",
+      "bytes": 1448,
+      "sha256": "96113a0ac1b7af158a02ea97959b4cf4e5bf9654a84c844b2864433965817c03"
     },
     {
-      "path": "drip-mobile/app.js",
-      "bytes": 79559,
-      "sha256": "81f7a2db3ceff81d6185384a0f4f010125e232fb583be0b9ad5afb1ff00ac91c"
-    },
-    {
-      "path": "drip-mobile/assets/bamboo-diffuse-background.png",
-      "bytes": 250464,
-      "sha256": "e35f94df44f24fd3e5350a3ad92b8b6dee32667664ab88bd0d3dfdb990b257b8"
-    },
-    {
-      "path": "drip-mobile/assets/bamboo-icon.png",
-      "bytes": 10453,
-      "sha256": "1219016007a6dd9607bb805941e6a311b747f8075c12d2889d68cf7cbd368b80"
-    },
-    {
-      "path": "drip-mobile/assets/cool-panda-background.jpg",
-      "bytes": 299929,
-      "sha256": "446a7ff17234c00d5e7a9973cac817688dc369d4c4e466799e7fb33ca02a21c7"
-    },
-    {
-      "path": "drip-mobile/assets/dashboard-button.mp3",
-      "bytes": 38452,
-      "sha256": "6a655ca16b02b905803c36ad90fc3f2281e86131dde491a8adb023824b221378"
-    },
-    {
-      "path": "drip-mobile/assets/exit-button.mp3",
-      "bytes": 12538,
-      "sha256": "3084f38708f1fb06a93e74b97f1486dfcedd6dad1dea13eefb23b843e69a0295"
-    },
-    {
-      "path": "drip-mobile/assets/panda-crunch.mp3",
-      "bytes": 18240,
-      "sha256": "13e717a8994aa98fab5ce1c96cb321275a11207006fb4e9539d3d47d64bd49d5"
-    },
-    {
-      "path": "drip-mobile/assets/panda-drip-brand-source.jpg",
-      "bytes": 173774,
-      "sha256": "5ee31907a9bf5f875536e65de1b1ae70e1b500e0de8812f726229280dcb614c0"
-    },
-    {
-      "path": "drip-mobile/assets/panda-drip-logo.svg",
-      "bytes": 835616,
-      "sha256": "c43045b315002202c31d1332eb824a722865436ebd7d8a4e99c95c50c33de3e2"
-    },
-    {
-      "path": "drip-mobile/assets/panda-drip-theme.mp3",
-      "bytes": 4611465,
-      "sha256": "439b38ce1eff5974fe03eca5899c0980002569cd721dccc40eefd8e08214af01"
-    },
-    {
-      "path": "drip-mobile/assets/panda-exit-whoosh.mp3",
-      "bytes": 33436,
-      "sha256": "0f4231cacc8962d3b85170769e82098427392e36b317d45f3aa74fe044cdff49"
-    },
-    {
-      "path": "drip-mobile/assets/ui-button.mp3",
-      "bytes": 14592,
-      "sha256": "c759891a15caca85c5445133f07067976c27feb34b7dcdf467e94f5ed4a5d06e"
-    },
-    {
-      "path": "drip-mobile/audio.js",
-      "bytes": 4831,
-      "sha256": "f76902adb4b9264403857dfe17d6a3f790544af3cc78d9b57aefb45d50917787"
-    },
-    {
-      "path": "drip-mobile/config.js",
-      "bytes": 83,
-      "sha256": "6eb5fbd5a87554e4ab30ad6ff717793a0317098e31f01be5375f3a5e8b72a29a"
-    },
-    {
-      "path": "drip-mobile/index.html",
-      "bytes": 59758,
-      "sha256": "278062258d73ba5e05373eb3c9e3708ce963b4a52ebd6b1c4fd1c7b14d28d1a7"
-    },
-    {
-      "path": "drip-mobile/mobile-x1-provider.js",
-      "bytes": 14610,
-      "sha256": "374d75a724d74abc3b1edbd9280bdf3fb2d465f2d439aee1f782430da4688cab"
-    },
-    {
-      "path": "drip-mobile/pandadrip-client.js",
-      "bytes": 449540,
-      "sha256": "adf6917e5dd527335ac3125d87668e1fdab4e1c08aaa9cdffc2c4f9bc75cd269"
-    },
-    {
-      "path": "drip-mobile/profiles.js",
-      "bytes": 898,
-      "sha256": "54585e2e39d03eb9429fcc450be44e6bf4e2dd7321d6f830489c8ff7ca1199e7"
+      "path": "dashboard-users.test.js",
+      "bytes": 2033,
+      "sha256": "17725d40bb2cd710e9b51bc6a5a9eaf437192a79af95903f0f826dbfa1e2d6d1"
     },
     {
       "path": "drip/BUILD-METADATA.json",
@@ -220,8 +145,8 @@
     },
     {
       "path": "drip/index.html",
-      "bytes": 59746,
-      "sha256": "d4e6c2daf99de7d810d3d1aa775ece74c14a150a6e06a82763c14d8772bcc958"
+      "bytes": 60222,
+      "sha256": "acd2435f2a79a8acdb8b86e1c4b9c449c7442b145395c54df8ceb8420ec6edc5"
     },
     {
       "path": "drip/mobile-route.js",
@@ -239,6 +164,111 @@
       "sha256": "54585e2e39d03eb9429fcc450be44e6bf4e2dd7321d6f830489c8ff7ca1199e7"
     },
     {
+      "path": "drip/stats.js",
+      "bytes": 2240,
+      "sha256": "bc48e679bff1e175136d0ee52c6f400132aa4579cb7d39d45b429fc69ff4b9b5"
+    },
+    {
+      "path": "drip-mobile/BUILD-METADATA.json",
+      "bytes": 189,
+      "sha256": "8e772d274d54aae21265025a2b432cf26a9377de85281d1be2d5514e17c7b412"
+    },
+    {
+      "path": "drip-mobile/app.js",
+      "bytes": 79559,
+      "sha256": "81f7a2db3ceff81d6185384a0f4f010125e232fb583be0b9ad5afb1ff00ac91c"
+    },
+    {
+      "path": "drip-mobile/assets/bamboo-diffuse-background.png",
+      "bytes": 250464,
+      "sha256": "e35f94df44f24fd3e5350a3ad92b8b6dee32667664ab88bd0d3dfdb990b257b8"
+    },
+    {
+      "path": "drip-mobile/assets/bamboo-icon.png",
+      "bytes": 10453,
+      "sha256": "1219016007a6dd9607bb805941e6a311b747f8075c12d2889d68cf7cbd368b80"
+    },
+    {
+      "path": "drip-mobile/assets/cool-panda-background.jpg",
+      "bytes": 299929,
+      "sha256": "446a7ff17234c00d5e7a9973cac817688dc369d4c4e466799e7fb33ca02a21c7"
+    },
+    {
+      "path": "drip-mobile/assets/dashboard-button.mp3",
+      "bytes": 38452,
+      "sha256": "6a655ca16b02b905803c36ad90fc3f2281e86131dde491a8adb023824b221378"
+    },
+    {
+      "path": "drip-mobile/assets/exit-button.mp3",
+      "bytes": 12538,
+      "sha256": "3084f38708f1fb06a93e74b97f1486dfcedd6dad1dea13eefb23b843e69a0295"
+    },
+    {
+      "path": "drip-mobile/assets/panda-crunch.mp3",
+      "bytes": 18240,
+      "sha256": "13e717a8994aa98fab5ce1c96cb321275a11207006fb4e9539d3d47d64bd49d5"
+    },
+    {
+      "path": "drip-mobile/assets/panda-drip-brand-source.jpg",
+      "bytes": 173774,
+      "sha256": "5ee31907a9bf5f875536e65de1b1ae70e1b500e0de8812f726229280dcb614c0"
+    },
+    {
+      "path": "drip-mobile/assets/panda-drip-logo.svg",
+      "bytes": 835616,
+      "sha256": "c43045b315002202c31d1332eb824a722865436ebd7d8a4e99c95c50c33de3e2"
+    },
+    {
+      "path": "drip-mobile/assets/panda-drip-theme.mp3",
+      "bytes": 4611465,
+      "sha256": "439b38ce1eff5974fe03eca5899c0980002569cd721dccc40eefd8e08214af01"
+    },
+    {
+      "path": "drip-mobile/assets/panda-exit-whoosh.mp3",
+      "bytes": 33436,
+      "sha256": "0f4231cacc8962d3b85170769e82098427392e36b317d45f3aa74fe044cdff49"
+    },
+    {
+      "path": "drip-mobile/assets/ui-button.mp3",
+      "bytes": 14592,
+      "sha256": "c759891a15caca85c5445133f07067976c27feb34b7dcdf467e94f5ed4a5d06e"
+    },
+    {
+      "path": "drip-mobile/audio.js",
+      "bytes": 4831,
+      "sha256": "f76902adb4b9264403857dfe17d6a3f790544af3cc78d9b57aefb45d50917787"
+    },
+    {
+      "path": "drip-mobile/config.js",
+      "bytes": 83,
+      "sha256": "6eb5fbd5a87554e4ab30ad6ff717793a0317098e31f01be5375f3a5e8b72a29a"
+    },
+    {
+      "path": "drip-mobile/index.html",
+      "bytes": 60234,
+      "sha256": "0beda36ecc4121c4971d100c90e05aaa9bfbdbb1f2e0de79cc0e6fafb7daa9c2"
+    },
+    {
+      "path": "drip-mobile/mobile-x1-provider.js",
+      "bytes": 14610,
+      "sha256": "374d75a724d74abc3b1edbd9280bdf3fb2d465f2d439aee1f782430da4688cab"
+    },
+    {
+      "path": "drip-mobile/pandadrip-client.js",
+      "bytes": 449540,
+      "sha256": "adf6917e5dd527335ac3125d87668e1fdab4e1c08aaa9cdffc2c4f9bc75cd269"
+    },
+    {
+      "path": "drip-mobile/profiles.js",
+      "bytes": 898,
+      "sha256": "54585e2e39d03eb9429fcc450be44e6bf4e2dd7321d6f830489c8ff7ca1199e7"
+    },
+    {
+      "path": "drip-mobile/stats.js",
+      "bytes": 2240,
+      "sha256": "bc48e679bff1e175136d0ee52c6f400132aa4579cb7d39d45b429fc69ff4b9b5"
+    },
+    {
       "path": "ecosystem-links.test.js",
       "bytes": 1903,
       "sha256": "caa404515418f8552a2b9e14da6a95b95fadba0c023328529b0a6ee8060c7ec3"
@@ -252,6 +282,21 @@
       "path": "landing-audio.js",
       "bytes": 4393,
       "sha256": "0e24612838dc7f01572523e7a265a3edefe13b851519c9540cc0abd552375f47"
+    },
+    {
+      "path": "mobile-exit-live-client.test.js",
+      "bytes": 1586,
+      "sha256": "1996d346dd7665b0504e0b6d81b3242324227b559fa9275cb0c5c042e95318eb"
+    },
+    {
+      "path": "mobile-route.test.js",
+      "bytes": 1942,
+      "sha256": "6f87ea966323af89a71ef460d54be48ffe486c916f8b44e37f8993dcc4b9e4ec"
+    },
+    {
+      "path": "mobile-x1-provider.test.js",
+      "bytes": 22225,
+      "sha256": "01ff5d0931f94b7f8f3a586dfe3496c82db7b77d3667de3d7f07b35fa4c3e596"
     },
     {
       "path": "panda-drip-content.test.js",
