@@ -225,5 +225,131 @@
     return facade;
   }
 
-  return { createMobileX1Provider, createMobileBackpackProvider };
+  function createMobileResumeRefresh({ root, document, shouldRefresh, refresh }) {
+    if (!root || !document || typeof root.addEventListener !== 'function'
+      || typeof document.addEventListener !== 'function'
+      || typeof shouldRefresh !== 'function' || typeof refresh !== 'function') {
+      throw new Error('Mobile resume refresh requires lifecycle targets and passive refresh callbacks.');
+    }
+    let inFlight = null;
+    let disposed = false;
+    const trigger = () => {
+      if (disposed || document.visibilityState === 'hidden' || !shouldRefresh()) return Promise.resolve(null);
+      if (inFlight) return inFlight;
+      inFlight = Promise.resolve()
+        .then(() => refresh())
+        .catch(() => null)
+        .finally(() => { inFlight = null; });
+      return inFlight;
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'hidden') void trigger();
+    };
+    const onResume = () => { void trigger(); };
+    root.addEventListener('focus', onResume);
+    root.addEventListener('pageshow', onResume);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return {
+      trigger,
+      whenIdle: () => inFlight || Promise.resolve(null),
+      dispose() {
+        disposed = true;
+        root.removeEventListener('focus', onResume);
+        root.removeEventListener('pageshow', onResume);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      },
+    };
+  }
+
+  function createMobileWalletRequestGuard({ getProvider, getOwner }) {
+    if (typeof getProvider !== 'function' || typeof getOwner !== 'function') {
+      throw new Error('Mobile wallet request guard requires provider and owner readers.');
+    }
+    let generation = 0;
+    return {
+      invalidate() { generation += 1; },
+      snapshot() {
+        const requestGeneration = generation;
+        const requestProvider = getProvider();
+        const requestOwner = String(getOwner() || '');
+        return Object.freeze({
+          isCurrent: () => generation === requestGeneration
+            && getProvider() === requestProvider
+            && String(getOwner() || '') === requestOwner,
+        });
+      },
+    };
+  }
+
+  function createMobileSafeUnlockCoordinator() {
+    let release = null;
+    return {
+      arm(nextRelease) {
+        if (typeof nextRelease !== 'function') throw new Error('Safe unlock requires a release callback.');
+        release = nextRelease;
+      },
+      accept(appliedState) {
+        if (!appliedState || !release) return false;
+        const currentRelease = release;
+        release = null;
+        currentRelease();
+        return true;
+      },
+      pending: () => Boolean(release),
+    };
+  }
+
+  function createMobileProviderSessionRegistry() {
+    const sessions = new WeakMap();
+    const deactivate = provider => {
+      if (!provider) return;
+      const session = sessions.get(provider);
+      if (!session) return;
+      session.epoch = 0;
+      sessions.delete(provider);
+      const remove = typeof provider.off === 'function'
+        ? provider.off.bind(provider)
+        : typeof provider.removeListener === 'function'
+          ? provider.removeListener.bind(provider)
+          : null;
+      if (!remove) return;
+      try { remove('accountChanged', session.accountChanged); } catch { /* Epoch guard remains authoritative. */ }
+      try { remove('disconnect', session.disconnect); } catch { /* Epoch guard remains authoritative. */ }
+    };
+    return {
+      deactivate,
+      has: provider => Boolean(provider && sessions.has(provider)),
+      install(provider, epoch, createCallbacks) {
+        if (!provider || typeof provider.on !== 'function' || typeof createCallbacks !== 'function') {
+          throw new Error('Provider session installation requires an event provider and callback factory.');
+        }
+        deactivate(provider);
+        const session = { epoch };
+        const callbacks = createCallbacks(session) || {};
+        if (typeof callbacks.accountChanged !== 'function' || typeof callbacks.disconnect !== 'function') {
+          throw new Error('Provider session callbacks are incomplete.');
+        }
+        session.accountChanged = callbacks.accountChanged;
+        session.disconnect = callbacks.disconnect;
+        sessions.set(provider, session);
+        try {
+          provider.on('accountChanged', session.accountChanged);
+          provider.on('disconnect', session.disconnect);
+        } catch (error) {
+          deactivate(provider);
+          throw error;
+        }
+        return session;
+      },
+    };
+  }
+
+  return {
+    createMobileX1Provider,
+    createMobileBackpackProvider,
+    createMobileResumeRefresh,
+    createMobileWalletRequestGuard,
+    createMobileSafeUnlockCoordinator,
+    createMobileProviderSessionRegistry,
+  };
 }));

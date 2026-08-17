@@ -687,7 +687,13 @@ function initializePage() {
   const liveTransactions = transactionsEnabled(runtimeConfig, client);
   let connectedPublicKey = null;
   const walletNames = new WeakMap();
-  const boundWalletProviders = new WeakSet();
+  const walletProviderSessions = window.PandaDripMobileX1
+    && typeof window.PandaDripMobileX1.createMobileProviderSessionRegistry === 'function'
+    ? window.PandaDripMobileX1.createMobileProviderSessionRegistry()
+    : null;
+  const deactivateWalletProviderSession = provider => {
+    if (walletProviderSessions) walletProviderSessions.deactivate(provider);
+  };
   let pendingLiveAction = null;
   let liveGameState = null;
   let liveWalletXnm = 0n;
@@ -821,10 +827,26 @@ function initializePage() {
   }
 
   let walletProvider = null;
+  let mobileConnectionAttemptEpoch = 0;
+  let pendingMobileReconciliation = null;
+  const mobileWalletRequestGuard = isMobileDevice()
+    && window.PandaDripMobileX1
+    && typeof window.PandaDripMobileX1.createMobileWalletRequestGuard === 'function'
+    ? window.PandaDripMobileX1.createMobileWalletRequestGuard({
+        getProvider: () => walletProvider,
+        getOwner: () => publicKeyText(connectedPublicKey),
+      })
+    : null;
+  const mobileSafeUnlockCoordinator = window.PandaDripMobileX1
+    && typeof window.PandaDripMobileX1.createMobileSafeUnlockCoordinator === 'function'
+    ? window.PandaDripMobileX1.createMobileSafeUnlockCoordinator()
+    : null;
   async function showConnectedWallet(publicKey, reportErrors = true) {
     const address = publicKeyText(publicKey);
     const previousAddress = publicKeyText(connectedPublicKey);
     if (previousAddress && previousAddress !== address) {
+      if (mobileWalletRequestGuard) mobileWalletRequestGuard.invalidate();
+      pendingMobileReconciliation = null;
       liveGameState = null;
       liveWalletXnm = 0n;
       liveDepositMax = 0n;
@@ -833,6 +855,13 @@ function initializePage() {
     }
     connectedPublicKey = publicKey;
     const requestEpoch = ++liveStateRequestEpoch;
+    const providerAtRefresh = walletProvider;
+    const walletRefreshSnapshot = mobileWalletRequestGuard ? mobileWalletRequestGuard.snapshot() : null;
+    const walletRefreshIsCurrent = () => walletRefreshSnapshot
+      ? walletRefreshSnapshot.isCurrent()
+      : walletProvider === providerAtRefresh
+        && Boolean(connectedPublicKey)
+        && publicKeyText(connectedPublicKey) === address;
     elements.walletAddress.textContent = address;
     elements.connectedWalletAddress.textContent = address;
     elements.connectedWalletBalance.textContent = 'Reading finalized balance…';
@@ -848,29 +877,36 @@ function initializePage() {
         mint: runtimeConfig.mint,
         tokenProgram: runtimeConfig.tokenProgram,
       });
-      if (requestEpoch !== liveStateRequestEpoch || !connectedPublicKey || publicKeyText(connectedPublicKey) !== address) return null;
+      if (requestEpoch !== liveStateRequestEpoch || !walletRefreshIsCurrent()
+        || !connectedPublicKey || publicKeyText(connectedPublicKey) !== address) return null;
       renderConnectedWalletBalance(address, walletBalance.amount, walletBalance.slot);
     } catch (_error) {
-      if (requestEpoch !== liveStateRequestEpoch) return null;
+      if (requestEpoch !== liveStateRequestEpoch || !walletRefreshIsCurrent()) return null;
       elements.connectedWalletBalance.textContent = 'Balance unavailable';
       elements.walletBalanceSource.textContent = 'Finalized X1 Mainnet balance could not be verified';
       elements.walletBalance.textContent = 'Connected wallet balance unavailable';
     }
+    if (!walletRefreshIsCurrent()) return null;
     if (!liveTransactions) {
       setViewState('empty');
-      return { walletXnm: liveWalletXnm, position: null, protocol: null };
+      const state = { walletXnm: liveWalletXnm, position: null, protocol: null };
+      if (mobileSafeUnlockCoordinator) mobileSafeUnlockCoordinator.accept(state);
+      return state;
     }
     try {
       const state = await client.readGameState({ owner: address, mint: runtimeConfig.mint, tokenProgramId: runtimeConfig.tokenProgram, rpcUrl: runtimeConfig.rpcUrl, independentRpcUrl: runtimeConfig.independentRpcUrl, rpcPolicy: runtimeConfig.rpcPolicy, valuable: runtimeConfig.valuable });
-      if (requestEpoch !== liveStateRequestEpoch || !connectedPublicKey || publicKeyText(connectedPublicKey) !== address) return null;
+      if (requestEpoch !== liveStateRequestEpoch || !walletRefreshIsCurrent()
+        || !connectedPublicKey || publicKeyText(connectedPublicKey) !== address) return null;
       setViewState(state.position ? 'position' : 'empty');
       applyLiveState(state);
       if (!hasShownDefaultAction) {
         hasShownDefaultAction = true;
         showAction('deposit', null);
       }
+      if (mobileSafeUnlockCoordinator) mobileSafeUnlockCoordinator.accept(state);
       return state;
     } catch (error) {
+      if (requestEpoch !== liveStateRequestEpoch || !walletRefreshIsCurrent()) return null;
       if (reportErrors) {
         setViewState('empty');
         openModal('Could not read Panda Drip', error.message, elements.connectWallet, false);
@@ -889,6 +925,38 @@ function initializePage() {
     }
   }
 
+  function acceptPendingMobileReconciliation(state) {
+    const pending = pendingMobileReconciliation;
+    if (!pending || !state || !connectedPublicKey
+      || publicKeyText(connectedPublicKey) !== pending.owner
+      || !pending.matches(state)) return false;
+    pendingMobileReconciliation = null;
+    pending.accept(state);
+    return true;
+  }
+
+  const mobileResumeRefresh = isMobileDevice()
+    && window.PandaDripMobileX1
+    && typeof window.PandaDripMobileX1.createMobileResumeRefresh === 'function'
+    ? window.PandaDripMobileX1.createMobileResumeRefresh({
+        root: window,
+        document,
+        shouldRefresh: () => Boolean(
+          isMobileDevice()
+          && connectedPublicKey
+          && walletProvider
+          && (walletProvider.isX1Wallet === true || walletProvider.isBackpack === true)
+        ),
+        refresh: async () => {
+          const publicKey = connectedPublicKey;
+          if (!publicKey) return null;
+          const state = await showConnectedWallet(publicKey, false);
+          if (state) acceptPendingMobileReconciliation(state);
+          return state;
+        },
+      })
+    : null;
+
   function openWalletChooser(opener) {
     const mobile = isMobileDevice();
     const backpackInjected = Boolean(getWalletProvider('backpack'));
@@ -903,6 +971,26 @@ function initializePage() {
   }
 
   async function connectSelectedWallet(kind, automatic = false) {
+    const connectionAttempt = ++mobileConnectionAttemptEpoch;
+    deactivateWalletProviderSession(walletProvider);
+    walletProvider = null;
+    if (mobileWalletRequestGuard) mobileWalletRequestGuard.invalidate();
+    pendingMobileReconciliation = null;
+    connectedPublicKey = null;
+    liveStateRequestEpoch += 1;
+    liveGameState = null;
+    liveWalletXnm = 0n;
+    liveDepositMax = 0n;
+    pendingLiveAction = null;
+    hasShownDefaultAction = false;
+    window.localStorage.removeItem('pandadrip.walletKind');
+    elements.walletAddress.textContent = '';
+    elements.connectedWalletAddress.textContent = '';
+    elements.connectedWalletBalance.textContent = '';
+    elements.walletBalanceSource.textContent = '';
+    updateWalletConnectControls();
+    elements.walletAssetBar.hidden = true;
+    setViewState('disconnected');
     const name = kind === 'backpack' ? 'Backpack' : 'X1 Wallet';
     if (!automatic) {
       elements.connectX1.disabled = true;
@@ -912,63 +1000,96 @@ function initializePage() {
     elements.connectWallet.disabled = true;
     elements.connectWallet.textContent = automatic ? `Restoring ${name}…` : `Opening ${name}…`;
     try {
-      walletProvider = getWalletProvider(kind);
-      if (!walletProvider && kind === 'backpack' && isMobileDevice() && !automatic) {
+      let detectedProvider = getWalletProvider(kind);
+      if (!detectedProvider && kind === 'backpack' && isMobileDevice() && !automatic) {
         window.location.assign(backpackBrowseUrl());
         return;
       }
-      if (!walletProvider) walletProvider = await waitForWallet(kind, automatic ? 3500 : 2000);
-      if (!walletProvider) throw new Error(isMobileDevice()
+      if (!detectedProvider) detectedProvider = await waitForWallet(kind, automatic ? 3500 : 2000);
+      if (connectionAttempt !== mobileConnectionAttemptEpoch) return;
+      if (!detectedProvider) throw new Error(isMobileDevice()
         ? `${name} was not detected. Open this site inside the ${name} app and try again.`
         : `${name} was not detected. Install or enable the ${name} browser extension, then reload.`);
-      walletNames.set(walletProvider, name);
-      const providerForListeners = walletProvider;
-      if (!boundWalletProviders.has(providerForListeners) && typeof providerForListeners.on === 'function') {
-        boundWalletProviders.add(providerForListeners);
-        providerForListeners.on('accountChanged', accountChange => {
-          if (walletProvider !== providerForListeners) return;
-          const publicKey = walletPublicKey(accountChange);
-          if (publicKey) showConnectedWallet(publicKey);
-          else {
-            connectedPublicKey = null;
-            hasShownDefaultAction = false;
-            window.localStorage.removeItem('pandadrip.walletKind');
-            updateWalletConnectControls();
-          elements.walletAssetBar.hidden = true;
-            setViewState('disconnected');
-          }
-        });
-        providerForListeners.on('disconnect', () => {
-          if (walletProvider !== providerForListeners) return;
-          connectedPublicKey = null;
-          hasShownDefaultAction = false;
-          window.localStorage.removeItem('pandadrip.walletKind');
-          elements.walletAddress.textContent = '';
-          updateWalletConnectControls();
-          elements.walletAssetBar.hidden = true;
-          setViewState('disconnected');
-        });
-      }
+      const selectedProvider = detectedProvider;
+      walletProvider = selectedProvider;
+      walletNames.set(selectedProvider, name);
       const connectOptions = automatic ? { onlyIfTrusted: true } : {};
       const backpackConnectOptions = kind === 'backpack' && isMobileDevice()
         ? { ...connectOptions, chain: runtimeConfig.cluster }
         : connectOptions;
       const result = kind === 'x1'
-        ? await walletProvider.connect({ ...connectOptions, chain: runtimeConfig.cluster })
-        : await walletProvider.connect(backpackConnectOptions);
-      if (kind === 'x1' && !automatic && (result.chain || walletProvider.chain) !== runtimeConfig.cluster && typeof walletProvider.switchChain === 'function') {
-        await walletProvider.switchChain(runtimeConfig.cluster);
+        ? await selectedProvider.connect({ ...connectOptions, chain: runtimeConfig.cluster })
+        : await selectedProvider.connect(backpackConnectOptions);
+      if (connectionAttempt !== mobileConnectionAttemptEpoch || walletProvider !== selectedProvider) return;
+      if (kind === 'x1' && !automatic && (result.chain || selectedProvider.chain) !== runtimeConfig.cluster && typeof selectedProvider.switchChain === 'function') {
+        await selectedProvider.switchChain(runtimeConfig.cluster);
+        if (connectionAttempt !== mobileConnectionAttemptEpoch || walletProvider !== selectedProvider) return;
       }
-      const publicKey = walletPublicKey(result) || walletPublicKey(walletProvider.publicKey);
+      const publicKey = walletPublicKey(result) || walletPublicKey(selectedProvider.publicKey);
       if (!publicKey) throw new Error(`${name} connected without returning a Solana address.`);
-      if (client) await client.validateProviderSnapshot(walletProvider, publicKey, runtimeConfig);
+      if (client) {
+        await client.validateProviderSnapshot(selectedProvider, publicKey, runtimeConfig);
+        if (connectionAttempt !== mobileConnectionAttemptEpoch || walletProvider !== selectedProvider) return;
+      }
+      if (typeof selectedProvider.on === 'function' && walletProviderSessions) {
+        walletProviderSessions.install(selectedProvider, connectionAttempt, providerSession => ({
+          accountChanged: accountChange => {
+            if (providerSession.epoch !== connectionAttempt || mobileConnectionAttemptEpoch !== connectionAttempt
+              || walletProvider !== selectedProvider) return;
+            const changedPublicKey = walletPublicKey(accountChange);
+            if (changedPublicKey) {
+              void showConnectedWallet(changedPublicKey);
+              return;
+            }
+            deactivateWalletProviderSession(selectedProvider);
+            walletProvider = null;
+            if (mobileWalletRequestGuard) mobileWalletRequestGuard.invalidate();
+            pendingMobileReconciliation = null;
+            connectedPublicKey = null;
+            hasShownDefaultAction = false;
+            window.localStorage.removeItem('pandadrip.walletKind');
+            elements.walletAddress.textContent = '';
+            updateWalletConnectControls();
+            elements.walletAssetBar.hidden = true;
+            setViewState('disconnected');
+          },
+          disconnect: () => {
+            if (providerSession.epoch !== connectionAttempt || mobileConnectionAttemptEpoch !== connectionAttempt
+              || walletProvider !== selectedProvider) return;
+            deactivateWalletProviderSession(selectedProvider);
+            walletProvider = null;
+            if (mobileWalletRequestGuard) mobileWalletRequestGuard.invalidate();
+            pendingMobileReconciliation = null;
+            connectedPublicKey = null;
+            hasShownDefaultAction = false;
+            window.localStorage.removeItem('pandadrip.walletKind');
+            elements.walletAddress.textContent = '';
+            updateWalletConnectControls();
+            elements.walletAssetBar.hidden = true;
+            setViewState('disconnected');
+          },
+        }));
+      }
       window.localStorage.setItem('pandadrip.walletKind', kind);
       await showConnectedWallet(publicKey);
     } catch (error) {
+      if (connectionAttempt !== mobileConnectionAttemptEpoch) return;
+      deactivateWalletProviderSession(walletProvider);
+      walletProvider = null;
+      if (mobileWalletRequestGuard) mobileWalletRequestGuard.invalidate();
+      pendingMobileReconciliation = null;
+      connectedPublicKey = null;
+      hasShownDefaultAction = false;
+      window.localStorage.removeItem('pandadrip.walletKind');
+      elements.walletAddress.textContent = '';
+      updateWalletConnectControls();
+      elements.walletAssetBar.hidden = true;
+      setViewState('disconnected');
       if (!automatic) {
         openModal('Could not connect', error.message || `${name} rejected the connection request.`, elements.connectWallet, false);
       }
     } finally {
+      if (connectionAttempt !== mobileConnectionAttemptEpoch) return;
       if (!automatic) {
         elements.connectX1.disabled = false;
         elements.connectBackpack.disabled = false;
@@ -997,16 +1118,19 @@ function initializePage() {
 
   elements.disconnectWallet.addEventListener('click', async () => {
     const disconnectingProvider = walletProvider;
+    deactivateWalletProviderSession(disconnectingProvider);
     walletProvider = null;
     try {
       if (disconnectingProvider && typeof disconnectingProvider.disconnect === 'function') await disconnectingProvider.disconnect();
     } finally {
+      if (mobileWalletRequestGuard) mobileWalletRequestGuard.invalidate();
+      pendingMobileReconciliation = null;
       connectedPublicKey = null;
       hasShownDefaultAction = false;
       window.localStorage.removeItem('pandadrip.walletKind');
       elements.walletAddress.textContent = '';
       updateWalletConnectControls();
-          elements.walletAssetBar.hidden = true;
+      elements.walletAssetBar.hidden = true;
       setViewState('disconnected');
     }
   });
@@ -1155,6 +1279,19 @@ function initializePage() {
       closeModal();
       const walletProviderAtRequest = walletProvider;
       const ownerAtRequest = action.ownerAtReview;
+      const walletRequestSnapshot = mobileWalletRequestGuard ? mobileWalletRequestGuard.snapshot() : null;
+      const walletRequestIsCurrent = () => walletRequestSnapshot
+        ? walletRequestSnapshot.isCurrent()
+        : walletProvider === walletProviderAtRequest
+          && Boolean(connectedPublicKey)
+          && publicKeyText(connectedPublicKey) === ownerAtRequest;
+      const assertWalletRequestCurrent = message => {
+        if (walletRequestIsCurrent()) return;
+        const error = new Error(message);
+        error.notSubmitted = true;
+        error.staleWalletRequest = true;
+        throw error;
+      };
       let stateBeforeRequest = liveGameState;
       let controlsReleased = false;
       let keepControlsLocked = false;
@@ -1174,6 +1311,7 @@ function initializePage() {
         // replace the exact account whose balances and action the player reviewed.
         if (walletProviderAtRequest.isX1Wallet === true && typeof walletProviderAtRequest.connect === 'function') {
           const trustedStatus = await walletProviderAtRequest.connect({ onlyIfTrusted: true, chain: runtimeConfig.cluster });
+          assertWalletRequestCurrent('Wallet changed during trusted reconnection. No transaction was submitted; review the action again.');
           const trustedKey = walletPublicKey(trustedStatus);
           const trustedOwner = publicKeyText(trustedKey);
           if (!trustedOwner || trustedOwner !== ownerAtRequest) {
@@ -1187,11 +1325,14 @@ function initializePage() {
         // Re-read every validated account and re-check the wallet immediately before
         // constructing the instruction that will be handed to the extension.
         await client.validateProviderSnapshot(walletProviderAtRequest, ownerAtRequest, runtimeConfig);
+        assertWalletRequestCurrent('Wallet changed before submission. No transaction was submitted; review the action again.');
         if (walletProvider !== walletProviderAtRequest) {
           throw new Error('Wallet provider changed before submission. Review the transaction again.');
         }
         const freshState = await client.readGameState({ owner: ownerAtRequest, mint: runtimeConfig.mint, tokenProgramId: runtimeConfig.tokenProgram, rpcUrl: runtimeConfig.rpcUrl, independentRpcUrl: runtimeConfig.independentRpcUrl, rpcPolicy: runtimeConfig.rpcPolicy, valuable: runtimeConfig.valuable });
+        assertWalletRequestCurrent('Wallet changed while refreshing protocol state. No transaction was submitted; review the action again.');
         await client.validateProviderSnapshot(walletProviderAtRequest, ownerAtRequest, runtimeConfig);
+        assertWalletRequestCurrent('Wallet changed during final validation. No transaction was submitted; review the action again.');
         if (walletProvider !== walletProviderAtRequest) {
           throw new Error('Wallet provider changed during final validation. Review the transaction again.');
         }
@@ -1204,6 +1345,7 @@ function initializePage() {
         const freshInstruction = buildGameInstruction(client, action.action, ownerAtRequest, runtimeConfig.mint, action.amount, freshMinimumPayout, runtimeConfig.tokenProgram, freshState);
         if (actionButton && actionButton.isConnected) actionButton.textContent = 'Review in X1 Wallet…';
         let celebrationPlayed = false;
+        assertWalletRequestCurrent('Wallet changed before wallet approval. No transaction was submitted; review the action again.');
         const signature = await client.submitTransaction({
           provider: walletProviderAtRequest,
           owner: ownerAtRequest,
@@ -1229,10 +1371,9 @@ function initializePage() {
               `${action.title} confirmed`,
               confirmedReceiptText,
             );
-            // Exact confirmed-message verification has succeeded at this point. Unlock
-            // the page for another reviewed action while finalized verification and
-            // account reconciliation continue independently in this closure.
-            releaseActionControls();
+            // Exact confirmed-message verification has succeeded. Keep action controls
+            // locked until the expected finalized account delta is visible, so a second
+            // mobile action can never be reviewed against stale BAMBOO or wallet state.
             void reconcileActionState({
               readState: () => client.readGameState({
                 owner: ownerAtRequest,
@@ -1244,7 +1385,8 @@ function initializePage() {
               matches: confirmedState => Boolean(confirmedActionSnapshot(action, stateBeforeRequest, confirmedState)),
               delays: [0, 100, 250, 500, 1000, 1800],
             }).then(({ matched, state: confirmedState }) => {
-              if (!matched || !confirmedState || !connectedPublicKey || publicKeyText(connectedPublicKey) !== ownerAtRequest) return;
+              if (!matched || !confirmedState || !walletRequestIsCurrent()
+                || !connectedPublicKey || publicKeyText(connectedPublicKey) !== ownerAtRequest) return;
               const acceptedConfirmedState = confirmedActionSnapshot(action, stateBeforeRequest, confirmedState);
               if (!acceptedConfirmedState) return;
               setViewState(acceptedConfirmedState.position ? 'position' : 'empty');
@@ -1273,20 +1415,33 @@ function initializePage() {
           ),
         });
         const stateRefreshMatched = reconciliation.matched;
+        if (!walletRequestIsCurrent()) {
+          pendingMobileReconciliation = null;
+          keepControlsLocked = true;
+          if (mobileSafeUnlockCoordinator) mobileSafeUnlockCoordinator.arm(releaseActionControls);
+          if (connectedPublicKey) await showConnectedWallet(connectedPublicKey, false);
+          return;
+        }
+        keepControlsLocked = !stateRefreshMatched;
         if (stateRefreshMatched && reconciliation.state) {
+          pendingMobileReconciliation = null;
           setViewState(reconciliation.state.position ? 'position' : 'empty');
           applyLiveState(reconciliation.state);
           if (activeReceiptSignature === signature && document.getElementById('modal').classList.contains('open')) closeModal();
           if (!celebrationPlayed) celebrationPlayed = playConfirmedActionResult(action, stateBeforeRequest, reconciliation.state, signature);
+          const nextAction = action.action === 'exit' || !reconciliation.state.position ? 'deposit' : action.action;
+          showAction(nextAction, null, false);
         }
         const walletAtConfirmation = connectedPublicKey;
         if (!stateRefreshMatched
           && walletAtConfirmation
           && publicKeyText(walletAtConfirmation) === ownerAtRequest) {
           let backgroundMatched = false;
-          scheduleConnectedWalletRefresh(walletAtConfirmation, state => {
-            if (backgroundMatched || !requestedActionLanded(action, stateBeforeRequest, state)) return;
+          const acceptBackgroundState = state => {
+            if (backgroundMatched || !walletRequestIsCurrent()
+              || !requestedActionLanded(action, stateBeforeRequest, state)) return;
             backgroundMatched = true;
+            pendingMobileReconciliation = null;
             if (!celebrationPlayed) celebrationPlayed = playConfirmedActionResult(action, stateBeforeRequest, state, signature);
             setPersistentReceipt(signature, 'Finalized · updated', `${action.title} complete`);
             updateActiveReceipt(
@@ -1294,11 +1449,20 @@ function initializePage() {
               `${action.title} confirmed · position updated`,
               `${action.title} finalized on X1 and your BAMBOO, position, and wallet balance are now updated.`,
             );
-          }, [1500, 4000, 8000, 15000, 30000]);
+            const nextAction = action.action === 'exit' || !state.position ? 'deposit' : action.action;
+            showAction(nextAction, null, false);
+            keepControlsLocked = false;
+            releaseActionControls();
+          };
+          pendingMobileReconciliation = {
+            owner: ownerAtRequest,
+            matches: state => walletRequestIsCurrent()
+              && requestedActionLanded(action, stateBeforeRequest, state),
+            accept: acceptBackgroundState,
+          };
+          scheduleConnectedWalletRefresh(walletAtConfirmation, acceptBackgroundState, [1500, 4000, 8000, 15000, 30000, 60000]);
+          if (mobileResumeRefresh) void mobileResumeRefresh.trigger();
         }
-        const displayedState = stateRefreshMatched ? reconciliation.state : liveGameState;
-        const nextAction = action.action === 'exit' || !displayedState || !displayedState.position ? 'deposit' : action.action;
-        showAction(nextAction, null, false);
         const finalReceiptText = stateRefreshMatched
           ? `${action.title} finalized on X1. Your BAMBOO, position, and wallet balance are updated.`
           : `${action.title} finalized on X1. Account indexing is still catching up; this page will keep updating automatically—no reload or retry needed.`;
@@ -1311,6 +1475,14 @@ function initializePage() {
         if (activeReceiptSignature === signature && document.getElementById('modal').classList.contains('open')) closeModal();
       } catch (error) {
         const hasSignature = Boolean(error && error.signature);
+        const staleWalletRequest = !walletRequestIsCurrent();
+        if (staleWalletRequest && !hasSignature) {
+          pendingMobileReconciliation = null;
+          keepControlsLocked = true;
+          if (mobileSafeUnlockCoordinator) mobileSafeUnlockCoordinator.arm(releaseActionControls);
+          if (connectedPublicKey) await showConnectedWallet(connectedPublicKey, false);
+          return;
+        }
         const explicitFailure = /failed on-chain/i.test(error && error.message ? error.message : '');
         const submissionUncertain = Boolean(error && error.submissionUnknown) || (hasSignature && !explicitFailure);
         keepControlsLocked = submissionUncertain;
@@ -1318,10 +1490,10 @@ function initializePage() {
         const guidance = submissionUncertain
           ? `${friendlyTransactionError(error)} Do not retry while this signature or blockhash remains unresolved; account-balance changes alone cannot identify this transaction.`
           : friendlyTransactionError(error);
-        if (error.notSubmitted && connectedPublicKey && publicKeyText(connectedPublicKey) === ownerAtRequest) {
+        if (!staleWalletRequest && error.notSubmitted && connectedPublicKey && publicKeyText(connectedPublicKey) === ownerAtRequest) {
           void showConnectedWallet(connectedPublicKey, false);
         }
-        openModal(title, guidance, elements.advanceTransaction, false);
+        if (!staleWalletRequest) openModal(title, guidance, elements.advanceTransaction, false);
         if (hasSignature) {
           elements.transactionSafety.textContent = submissionUncertain
             ? 'SIGNATURE KNOWN · DO NOT RETRY UNTIL RESOLVED'
