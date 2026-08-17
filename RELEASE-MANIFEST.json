@@ -1,0 +1,187 @@
+{
+  "format": "pandadripx1-source-tree-v1",
+  "production_url": "https://pandadripx1.vercel.app",
+  "production_deployment": "dpl_CtGAiMgJCCH6Z3DXaSU1JBsntiwE",
+  "snapshot_date": "2026-08-17",
+  "manifest_excluded_from_tree_identity": true,
+  "file_count": 35,
+  "total_bytes": 19387627,
+  "tree_sha256": "d28876d4d088db139ff9afbc0fdecdcd98a909b45058d04ef28a559675aaa7cb",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 105,
+      "sha256": "24623a035f96201376d74f3dda4ed27e6f839f90ab2ba8de37a858d60d6a0da8"
+    },
+    {
+      "path": ".vercelignore",
+      "bytes": 202,
+      "sha256": "52576595d2d6d9f264ce7b082a299aafa03f20ef504ecb876feb700025e1dfdc"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1044,
+      "sha256": "54646b408b2c36838b8473e6f0307003b978f8b6f6a10ee4aa5c268f34641269"
+    },
+    {
+      "path": "api/x1p-market.js",
+      "bytes": 2050,
+      "sha256": "1a67ec770b76cc4aa9b3bea8c529befc60d3a88eb637903b8e7ee8523eeeea82"
+    },
+    {
+      "path": "assets/audio/panda-drip-whitepaper-theme.mp3",
+      "bytes": 11426304,
+      "sha256": "872f4bb445af63c0dca46fd187874d8ea47e1022c936bc53b802ee9039b62d23"
+    },
+    {
+      "path": "assets/panda-drip-logo.svg",
+      "bytes": 835616,
+      "sha256": "c43045b315002202c31d1332eb824a722865436ebd7d8a4e99c95c50c33de3e2"
+    },
+    {
+      "path": "assets/panda-hero.jpg",
+      "bytes": 155279,
+      "sha256": "96e8c60def7876a3172d4a5a20fc5e2d496ff82b3b33e03962cad02a4c3a67e9"
+    },
+    {
+      "path": "assets/ui-button.mp3",
+      "bytes": 14592,
+      "sha256": "c759891a15caca85c5445133f07067976c27feb34b7dcdf467e94f5ed4a5d06e"
+    },
+    {
+      "path": "drip/BUILD-METADATA.json",
+      "bytes": 189,
+      "sha256": "8e772d274d54aae21265025a2b432cf26a9377de85281d1be2d5514e17c7b412"
+    },
+    {
+      "path": "drip/app.js",
+      "bytes": 68656,
+      "sha256": "a64e904965bc0d9e4620a30fcffc283e3842e3b2c0aaa2f76d551ee78dc857e1"
+    },
+    {
+      "path": "drip/assets/bamboo-diffuse-background.png",
+      "bytes": 250464,
+      "sha256": "e35f94df44f24fd3e5350a3ad92b8b6dee32667664ab88bd0d3dfdb990b257b8"
+    },
+    {
+      "path": "drip/assets/bamboo-icon.png",
+      "bytes": 10453,
+      "sha256": "1219016007a6dd9607bb805941e6a311b747f8075c12d2889d68cf7cbd368b80"
+    },
+    {
+      "path": "drip/assets/cool-panda-background.jpg",
+      "bytes": 299929,
+      "sha256": "446a7ff17234c00d5e7a9973cac817688dc369d4c4e466799e7fb33ca02a21c7"
+    },
+    {
+      "path": "drip/assets/dashboard-button.mp3",
+      "bytes": 38452,
+      "sha256": "6a655ca16b02b905803c36ad90fc3f2281e86131dde491a8adb023824b221378"
+    },
+    {
+      "path": "drip/assets/exit-button.mp3",
+      "bytes": 12538,
+      "sha256": "3084f38708f1fb06a93e74b97f1486dfcedd6dad1dea13eefb23b843e69a0295"
+    },
+    {
+      "path": "drip/assets/panda-crunch.mp3",
+      "bytes": 18240,
+      "sha256": "13e717a8994aa98fab5ce1c96cb321275a11207006fb4e9539d3d47d64bd49d5"
+    },
+    {
+      "path": "drip/assets/panda-drip-brand-source.jpg",
+      "bytes": 173774,
+      "sha256": "5ee31907a9bf5f875536e65de1b1ae70e1b500e0de8812f726229280dcb614c0"
+    },
+    {
+      "path": "drip/assets/panda-drip-logo.svg",
+      "bytes": 835616,
+      "sha256": "c43045b315002202c31d1332eb824a722865436ebd7d8a4e99c95c50c33de3e2"
+    },
+    {
+      "path": "drip/assets/panda-drip-theme.mp3",
+      "bytes": 4611465,
+      "sha256": "439b38ce1eff5974fe03eca5899c0980002569cd721dccc40eefd8e08214af01"
+    },
+    {
+      "path": "drip/assets/panda-exit-whoosh.mp3",
+      "bytes": 33436,
+      "sha256": "0f4231cacc8962d3b85170769e82098427392e36b317d45f3aa74fe044cdff49"
+    },
+    {
+      "path": "drip/assets/ui-button.mp3",
+      "bytes": 14592,
+      "sha256": "c759891a15caca85c5445133f07067976c27feb34b7dcdf467e94f5ed4a5d06e"
+    },
+    {
+      "path": "drip/audio.js",
+      "bytes": 4831,
+      "sha256": "f76902adb4b9264403857dfe17d6a3f790544af3cc78d9b57aefb45d50917787"
+    },
+    {
+      "path": "drip/config.js",
+      "bytes": 83,
+      "sha256": "6eb5fbd5a87554e4ab30ad6ff717793a0317098e31f01be5375f3a5e8b72a29a"
+    },
+    {
+      "path": "drip/index.html",
+      "bytes": 59111,
+      "sha256": "f8a12f73f0f2c2f964bd2a2a5db106daabce316ed9831409bc153f058295c4ec"
+    },
+    {
+      "path": "drip/pandadrip-client.js",
+      "bytes": 451304,
+      "sha256": "671b4e091ed42e8e149913ac8c29dc0fca72ef2f1cd7b65c28ad3010e0533246"
+    },
+    {
+      "path": "drip/profiles.js",
+      "bytes": 898,
+      "sha256": "54585e2e39d03eb9429fcc450be44e6bf4e2dd7321d6f830489c8ff7ca1199e7"
+    },
+    {
+      "path": "ecosystem-links.test.js",
+      "bytes": 1903,
+      "sha256": "caa404515418f8552a2b9e14da6a95b95fadba0c023328529b0a6ee8060c7ec3"
+    },
+    {
+      "path": "index.html",
+      "bytes": 11925,
+      "sha256": "0a15ae5795bee9d91749eab22f56075bd997ab8ff9cc82dbe81774645f277ada"
+    },
+    {
+      "path": "landing-audio.js",
+      "bytes": 4393,
+      "sha256": "0e24612838dc7f01572523e7a265a3edefe13b851519c9540cc0abd552375f47"
+    },
+    {
+      "path": "panda-drip-content.test.js",
+      "bytes": 6489,
+      "sha256": "73b429bfcf7249ad6be9d845ce1281f27dd1df62d3660aa89b5ef8d5987e2a70"
+    },
+    {
+      "path": "script.js",
+      "bytes": 3015,
+      "sha256": "e8ab8d3f2675a03ea62b3814a491d2d5f83fde8403b519240932377aa131de60"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 25377,
+      "sha256": "48cacb5cbec6a3d2a8e4787df95a57defc8ea69816d38a4a438f347291a49d8d"
+    },
+    {
+      "path": "vercel.json",
+      "bytes": 1078,
+      "sha256": "4860ff85974cd68e71c8742d5f4d904efb572e1326629596fb20652069fa36e0"
+    },
+    {
+      "path": "whitepaper-audio.js",
+      "bytes": 3531,
+      "sha256": "d33decc181a033eb56e6778ab25edcfe04d8f50a6b2d53bccd6c2e085e51ad62"
+    },
+    {
+      "path": "whitepaper.html",
+      "bytes": 10693,
+      "sha256": "0576f7c381292df30e096c09c4be40069ebef51fbe6752cfa3c43dd3e2b42720"
+    }
+  ]
+}

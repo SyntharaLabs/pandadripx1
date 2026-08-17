@@ -1,0 +1,2 @@
+'use strict';
+window.PANDADRIP_CONFIG = window.PANDADRIP_PROFILES.MAINNET_PROFILE;

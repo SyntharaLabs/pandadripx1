@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="description" content="A plain-English guide to the deployed Panda Drip X1P contract." />
+  <title>Panda Drip — Plain-English White Paper</title>
+  <link rel="stylesheet" href="styles.css?v=06b47c0c3acb" />
+</head>
+<body class="paper-body">
+  <div class="noise" aria-hidden="true"></div>
+  <header class="site-header paper-header">
+    <a class="brand" href="index.html" aria-label="Back to X1PANDA"><span class="brand-x">X</span><span>1PANDA</span></a>
+    <nav aria-label="White paper navigation">
+      <a href="#simple">Simple version</a>
+      <a href="#mechanics">Mechanics</a>
+      <a href="#risk">Risks</a>
+    </nav>
+    <a class="nav-cta" href="index.html">Back to site <span>←</span></a>
+  </header>
+
+  <main class="paper">
+    <section class="paper-hero">
+      <div class="eyebrow"><span class="pulse"></span> PLAIN-ENGLISH WHITE PAPER · DRAFT 0.1</div>
+      <h1>PANDA DRIP,<br><span class="gradient-text">WITHOUT THE JARGON.</span></h1>
+      <p class="paper-deck">A short, approachable guide to what the deployed Panda Drip contract does, why its exit mechanic feels backwards, and where the real risks remain.</p>
+      <div class="paper-status"><strong>IMPORTANT</strong><span>Panda Drip is deployed and initialized on X1 Mainnet. It was initialized paused; always verify the current live status in the dApp and review every transaction before signing.</span></div>
+    </section>
+
+    <section class="paper-section" id="simple">
+      <div class="paper-kicker">THE SIMPLE VERSION</div>
+      <h2>You deposit X1P.<br>You receive BAMBOO weight.<br>Activity feeds the holders.</h2>
+      <p>BAMBOO is not a second token and it never appears in your wallet. It is the contract’s internal record of two things: the X1P principal you can redeem and your proportional share of X1P distributions.</p>
+      <div class="paper-equation"><span>100 X1P ENTERS</span><b>→</b><span><em>2 X1P</em> distributed now</span><b>+</b><span><em>2 X1P</em> reserved for exit</span><b>+</b><span><em>96 BAMBOO</em> redeemable weight</span></div>
+      <p class="paper-note">The “2% exit reserve” is taken when you enter. It is <strong>not an additional exit fee</strong> charged later.</p>
+    </section>
+
+    <section class="paper-section" id="mechanics">
+      <div class="paper-kicker">HOW THE LOOP WORKS</div>
+      <div class="paper-grid">
+        <article><b>01</b><h3>ENTER</h3><p>A deposit creates BAMBOO equal to 96% of the X1P deposited. Of the other 4%, 2% is distributed to eligible BAMBOO already in the system and 2% is held as that position’s deferred exit reserve.</p></article>
+        <article><b>02</b><h3>HOLD OR CLAIM</h3><p>Your BAMBOO earns a proportional share of activity distributions. Claiming available X1P has no protocol fee in the current design. Rewards depend on actual activity; they are not promised income.</p></article>
+        <article><b>03</b><h3>REINVEST</h3><p>You may turn claimable X1P into more BAMBOO. Reinvesting applies a 4% distribution, with the remaining 96% added to your BAMBOO. Reinvesting is optional.</p></article>
+        <article><b>04</b><h3>EXIT</h3><p>A non-final position receives its BAMBOO principal plus its claimable X1P. Its reserved 2% is then distributed across the BAMBOO that remains. If the final position exits, it drains the contract’s residual accounted vault balance instead.</p></article>
+      </div>
+    </section>
+
+    <section class="paper-section paper-flip">
+      <div class="paper-kicker">THE PART THAT FEELS BACKWARDS</div>
+      <h2>In most crypto systems, a whale leaving feels like the worst moment.<br><em>Inside Panda Drip, their exit can feed everyone who stays.</em></h2>
+      <p>Each position carries an exit reserve created from its deposits. When a <strong>large BAMBOO holder</strong> makes a non-final exit, that reserve does not go back to the exiting position. It is distributed proportionally to the remaining BAMBOO.</p>
+      <p>That does not prevent the holder from selling X1P elsewhere or affecting the market price. It only describes what the Panda Drip contract does with its internal accounted X1P. The protocol mechanic and the open market are separate.</p>
+    </section>
+
+    <section class="paper-section">
+      <div class="paper-kicker">WHY WE CALL THE DESIGN ETHICAL</div>
+      <div class="ethics-list">
+        <div><strong>Rules before personalities</strong><p>The same deterministic integer accounting applies to every position. A wallet’s size changes its proportional weight, not the rules it receives.</p></div>
+        <div><strong>No hidden BAMBOO token</strong><p>BAMBOO is non-transferable accounting weight. There is no separate mint, sale, wallet token or invented market around it.</p></div>
+        <div><strong>Activity-funded, not magic yield</strong><p>Distributions come from disclosed entry and reinvestment allocations, deferred exit reserves, and any verifiable surplus sent to the vault—not from a promise of external income.</p></div>
+        <div><strong>Exit remains available when paused</strong><p>The design pauses new deposits and reinvestment without intentionally trapping claims or exits. Checked exits include a user-reviewed minimum payout and an expiring state quote.</p></div>
+        <div><strong>Exact asset boundary</strong><p>The deployed program is restricted to the exact X1P Token-2022 mint, revoked mint/freeze authorities, reviewed extensions, canonical vaults and exact observed transfer amounts.</p></div>
+        <div><strong>Truthful launch boundary</strong><p>The deployed program, initialized protocol account, canonical vault and authority were independently read back and verified before activation.</p></div>
+      </div>
+      <p>Readers can inspect the X1P mint and its activity through <a class="text-link" href="https://x1bench.vercel.app/#7nEco1MkUtvGPhPRB6VfZZ1Hb8WyTxi9pUNSQevQtu1g" target="_blank" rel="noopener noreferrer">X1Bench ↗</a>. Every confirmed Panda Drip transaction receipt links using its actual finalized signature.</p>
+    </section>
+
+    <section class="paper-section" id="risk">
+      <div class="paper-kicker">WHAT “LOWER ACCOUNTING RISK” DOES—AND DOES NOT—MEAN</div>
+      <h2>The contract is designed to make deductions narrow and visible.<br><em>That does not make the investment low-risk.</em></h2>
+      <p>In X1P units, the intended normal path is easy to inspect: a deposit turns 4% into disclosed protocol allocations and 96% into redeemable BAMBOO principal; an ordinary exit adds no new percentage deduction. That is a statement about the contract’s accounting—not about what X1P will be worth when you leave.</p>
+      <div class="risk-grid">
+        <article><strong>Market price risk</strong><p>X1P is a meme coin. Its price can fall sharply or reach zero while tokens are deposited. You can lose your entire economic value even if the contract returns the expected number of X1P.</p></article>
+        <article><strong>Liquidity risk</strong><p>There may not be enough market liquidity to buy or sell X1P at the displayed price. Slippage and pool changes sit outside Panda Drip’s accounting.</p></article>
+        <article><strong>Smart-contract risk</strong><p>Testing and deployment verification reduce known defects but cannot remove all bugs, integration mistakes or unexpected behavior.</p></article>
+        <article><strong>Blockchain and wallet risk</strong><p>Network outages, RPC errors, wallet compromise, malicious interfaces and transaction mistakes can cause loss or prevent timely access.</p></article>
+        <article><strong>Participation risk</strong><p>Sleepy Yield depends on real protocol activity. If nobody enters, reinvests or exits, distributions may be small or absent.</p></article>
+        <article><strong>Concentration risk</strong><p>Large positions receive a large proportional share while they remain. Their exit reserve can benefit others on departure, but their market actions can still affect X1P outside the contract.</p></article>
+      </div>
+      <div class="paper-warning"><strong>Bottom line</strong><p>Only use X1P you can afford to lose completely. Panda Drip is an experimental meme-token mechanism, not savings, insurance, a bank account or financial advice.</p></div>
+    </section>
+
+    <section class="paper-section paper-summary">
+      <div class="paper-kicker">ONE-MINUTE RECAP</div>
+      <ul>
+        <li><strong>96%</strong> of a deposit becomes redeemable BAMBOO weight.</li>
+        <li><strong>2%</strong> is distributed immediately; <strong>2%</strong> becomes the position’s deferred exit reserve.</li>
+        <li>BAMBOO is internal, non-transferable accounting—not a token.</li>
+        <li>A non-final exit pays principal plus claimable X1P and distributes that position’s exit reserve to remaining BAMBOO.</li>
+        <li>Reinvesting claimable X1P uses a <strong>4%</strong> activity distribution; claiming itself has no protocol fee.</li>
+        <li>The mechanism can limit disclosed accounting deductions, but meme-coin, liquidity, smart-contract and blockchain risk remain.</li>
+      </ul>
+      <a class="button button-primary button-large" href="index.html"><span>RETURN TO X1PANDA</span><b>→</b></a>
+    </section>
+  </main>
+
+  <footer class="paper-footer">
+    <a class="brand footer-brand" href="index.html"><span class="brand-x">X</span><span>1PANDA</span></a>
+    <p class="risk">Plain-English explainer for the deployed Panda Drip contract. Nothing here is financial advice.</p>
+    <nav class="paper-ecosystem-links" aria-label="X1PANDA community and Synthara AI ecosystem">
+      <a href="https://t.me/X1PANDA" target="_blank" rel="noopener noreferrer">Telegram @X1PANDA ↗</a>
+      <a href="https://synthara-ai.vercel.app" target="_blank" rel="noopener noreferrer">Synthara AI ↗</a>
+      <a href="https://moltlab.vercel.app" target="_blank" rel="noopener noreferrer">MoltLab ↗</a>
+      <a href="https://x1bench.vercel.app/#7nEco1MkUtvGPhPRB6VfZZ1Hb8WyTxi9pUNSQevQtu1g" target="_blank" rel="noopener noreferrer">X1Bench ↗</a>
+    </nav>
+  </footer>
+  <audio id="pandaDripWhitepaperTheme" autoplay preload="auto" playsinline><source src="assets/audio/panda-drip-whitepaper-theme.mp3" type="audio/mpeg"></audio>
+  <button id="whitepaperSoundToggle" class="sound-toggle" type="button" aria-label="Mute White Paper theme" aria-pressed="true">Mute</button>
+  <script src="whitepaper-audio.js?v=d33decc181a0"></script>
+</body>
+</html>
