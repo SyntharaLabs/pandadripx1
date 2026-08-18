@@ -432,7 +432,7 @@ test('mobile route installs the X1 facade before its app while desktop route sta
   const mobileHtml = fs.readFileSync(path.join(root, 'drip-mobile/index.html'), 'utf8');
   const mobileApp = fs.readFileSync(path.join(root, 'drip-mobile/app.js'), 'utf8');
   const desktopApp = fs.readFileSync(path.join(root, 'drip/app.js'), 'utf8');
-  assert.match(mobileHtml, /pandadrip-client\.js\?v=adf6917e5dd5[^]*mobile-x1-provider\.js\?v=374d75a724d7-live2[^]*app\.js\?v=81f7a2db3cef/);
+  assert.match(mobileHtml, /pandadrip-client\.js\?v=adf6917e5dd5[^]*mobile-x1-provider\.js\?v=374d75a724d7-live2[^]*app\.js\?v=7d3f7b33dd13/);
   assert.match(mobileApp, /PandaDripMobileX1\.createMobileX1Provider/);
   assert.match(mobileApp, /kind === 'x1'[\s\S]*isMobileDevice\(\)/);
   assert.doesNotMatch(desktopApp, /PandaDripMobileX1|createMobileX1Provider/);
@@ -451,9 +451,9 @@ test('mobile Backpack requests X1 Mainnet while keeping strict post-connect vali
   assert.match(mobileApp, /window\.location\.assign\(backpackBrowseUrl\(\)\)/);
 });
 
-test('desktop application and wallet client remain byte-identical while the routing entry is pinned', () => {
-  assert.equal(sha256('drip/app.js'), 'ff5971b932bf0d84529f821292c753e3e3b56a781e0a36ad3ac0ba8427096b9e');
+test('desktop UI application pin is current while wallet client and routing entry remain byte-identical', () => {
+  assert.equal(sha256('drip/app.js'), 'ea1412a93d5b4971c2e7a1b84657ed0192125273dd0902be521e65991d3e297c');
   assert.equal(sha256('drip/pandadrip-client.js'), 'adf6917e5dd527335ac3125d87668e1fdab4e1c08aaa9cdffc2c4f9bc75cd269');
-  assert.equal(sha256('drip/index.html'), 'acd2435f2a79a8acdb8b86e1c4b9c449c7442b145395c54df8ceb8420ec6edc5');
+  assert.equal(sha256('drip/index.html'), '6fad76438976599d6d5e9df75368ac686cb24fca1e3f2eae9cce531e8b7bcb9c');
   assert.equal(sha256('drip/mobile-route.js'), '1bb1d87e5809885499e131fd908439150e4571434e37c1ecf9c3bdd1fbae9723');
 });

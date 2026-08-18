@@ -87,6 +87,24 @@ function playEffect(media) {
   return true;
 }
 
+function playReinvestCelebrationVideo(video, muted = effectsMuted) {
+  if (!video) return false;
+  video.pause();
+  video.load();
+  video.currentTime = 0;
+  video.muted = Boolean(muted);
+  const playback = video.play();
+  if (playback && typeof playback.catch === 'function') {
+    playback.catch(() => {
+      if (video.muted) return;
+      video.muted = true;
+      const fallback = video.play();
+      if (fallback && typeof fallback.catch === 'function') fallback.catch(() => {});
+    });
+  }
+  return true;
+}
+
 function renderEffectsToggle() {
   const control = typeof document !== 'undefined' ? document.getElementById('effectsToggle') : null;
   if (!control) return;
@@ -126,7 +144,11 @@ function showActionCelebration(action, copy, preview = false, signature = null) 
   document.getElementById('celebrationAmount').textContent = copy.amount;
   document.getElementById('celebrationNote').textContent = copy.note;
   setCelebrationReceipt(signature, preview);
-  if (!preview && (action === 'deposit' || action === 'reinvest')) {
+  const isConfirmedReinvest = !preview && action === 'reinvest';
+  if (isConfirmedReinvest) {
+    playReinvestCelebrationVideo(document.getElementById('reinvestCelebrationVideo'), effectsMuted);
+  }
+  if (!preview && action === 'deposit') {
     const crunch = document.getElementById('bambooCrunch');
     playEffect(crunch);
   }
@@ -144,7 +166,7 @@ function showActionCelebration(action, copy, preview = false, signature = null) 
       : action === 'exit'
         ? 'Position closed · panda drifting home 😴'
         : 'BAMBOO secured · panda back to sleep 😴';
-  }, 2400);
+  }, isConfirmedReinvest ? 5200 : 2400);
   depositCelebrationHideTimer = window.setTimeout(() => {
     celebration.classList.remove('is-playing', 'is-sleeping');
     celebration.hidden = true;
@@ -1592,7 +1614,7 @@ function initializePage() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { BASE, MAX_U64, parseXnm, formatXnm, formatXnmInput, describeDepositCelebration, describeBambooCelebration, describeExitCelebration, calculateDeposit, calculateExit, formatMarketSnapshot, friendlyTransactionError, readX1xWalletBalance, transactionsEnabled, buildGameInstruction, requestedActionLanded, confirmedActionSnapshot, reconcileActionState, exitReviewFingerprint };
+  module.exports = { BASE, MAX_U64, parseXnm, formatXnm, formatXnmInput, describeDepositCelebration, describeBambooCelebration, describeExitCelebration, playReinvestCelebrationVideo, calculateDeposit, calculateExit, formatMarketSnapshot, friendlyTransactionError, readX1xWalletBalance, transactionsEnabled, buildGameInstruction, requestedActionLanded, confirmedActionSnapshot, reconcileActionState, exitReviewFingerprint };
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', initializePage);

@@ -22,7 +22,7 @@ function runRouter({ userAgent, mobile = false, pathname = '/drip/', search = ''
 }
 
 test('desktop route loads the mobile router before application code', () => {
-  assert.match(desktopHtml, /mobile-route\.js\?v=[^"']+[^]*app\.js\?v=ff5971b932bf/);
+  assert.match(desktopHtml, /mobile-route\.js\?v=[^"']+[^]*app\.js\?v=ea1412a93d5b/);
 });
 
 test('iOS and Android route to the canonical mobile path with query and hash preserved', () => {
