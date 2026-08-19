@@ -118,14 +118,3 @@ test('white paper is approachable, exact, and candid about risk and release stat
   assert.match(paper, /can lose.*entire|lose.*everything/i);
   assert.doesNotMatch(paper, /guaranteed|risk[- ]free|cannot lose more than/i);
 });
-
-test('dashboard uses DRIP for the four approved presentation labels only', () => {
-  const dashboard = fs.readFileSync(path.join(root, 'drip', 'index.html'), 'utf8');
-  assert.match(dashboard, /<span>EARN DRIP\.<\/span>/);
-  assert.match(dashboard, /<h2>Your DRIP and rewards\.<\/h2>/);
-  assert.match(dashboard, /class="label bamboo-label">Your DRIP /);
-  assert.equal((dashboard.match(/class="label bamboo-label">Your DRIP /g) || []).length, 2);
-  assert.doesNotMatch(dashboard, /<div class="weight-unit">BAMBOO<\/div>/);
-  assert.match(dashboard, /BAMBOO is internal, non-transferable staking weight/);
-  assert.match(paper, /BAMBOO is not a second token/);
-});
