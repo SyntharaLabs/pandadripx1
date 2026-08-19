@@ -125,7 +125,8 @@ test('dashboard uses DRIP for the four approved presentation labels only', () =>
   assert.match(dashboard, /<h2>Your DRIP and rewards\.<\/h2>/);
   assert.match(dashboard, /class="label bamboo-label">Your DRIP /);
   assert.equal((dashboard.match(/class="label bamboo-label">Your DRIP /g) || []).length, 2);
-  assert.doesNotMatch(dashboard, /<div class="weight-unit">BAMBOO<\/div>/);
+  assert.match(dashboard, /<div class="weight-unit" aria-hidden="true"><\/div><span class="poolshare">/);
+  assert.doesNotMatch(dashboard, /<div class="weight-unit"[^>]*>BAMBOO<\/div>/);
   assert.match(dashboard, /BAMBOO is internal, non-transferable staking weight/);
   assert.match(paper, /BAMBOO is not a second token/);
 });
