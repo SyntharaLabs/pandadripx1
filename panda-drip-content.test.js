@@ -54,6 +54,16 @@ test('allows the official X1 secure websocket so consecutive transactions releas
   }
 });
 
+test('reinvest celebration uses the cyan UI remaster on desktop and mobile', () => {
+  const desktop = fs.readFileSync(path.join(root, 'drip', 'index.html'), 'utf8');
+  const mobile = fs.readFileSync(path.join(root, 'drip-mobile', 'index.html'), 'utf8');
+  const animation = fs.readFileSync(path.join(root, 'assets', 'reinvest-divs.mp4'));
+  const expectedHash = '6146e36345e3157ceeedb3ae10a68c9c23d245c329dd2378345754d411c46ffe';
+  assert.equal(crypto.createHash('sha256').update(animation).digest('hex'), expectedHash);
+  assert.match(desktop, /\.\.\/assets\/reinvest-divs\.mp4\?v=6146e36345e3/);
+  assert.match(mobile, /\.\.\/assets\/reinvest-divs\.mp4\?v=6146e36345e3/);
+});
+
 test('replaces the mismatched art gallery with a plain-English mechanics section', () => {
   assert.doesNotMatch(home, /class="art-drop section"/);
   assert.match(home, /id="how-drip-works"/);
