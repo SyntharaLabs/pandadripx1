@@ -90,7 +90,7 @@ class PandaDripUICopyTest(unittest.TestCase):
 
     def test_mobile_hero_logo_is_visible_top_right_without_overlap(self):
         expected = (
-            '.hero-copy{padding-top:122px}.hero-art{display:grid;position:absolute;right:-6px;top:28px;'
+            '.hero-copy{padding-top:18px}.hero-art{display:grid;position:absolute;right:-6px;top:37px;'
             'width:clamp(88px,27vw,104px);height:clamp(88px,27vw,104px);min-height:0;'
             'place-items:center;pointer-events:none}.hero-art .hero-logo{width:100%;max-width:none;transform:none}'
         )
