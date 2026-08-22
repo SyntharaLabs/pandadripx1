@@ -19,8 +19,8 @@ class LandingThemeRegressionTest(unittest.TestCase):
         self.assertNotIn('<span class="gradient-text">HEX-INSPIRED.</span>', self.home)
         self.assertIn('<span>BUILT ON X1.</span>', self.home)
         self.assertIn('Quiet by design.', self.home)
-        self.assertGreaterEqual(self.home.count('assets/blue-panda-head.png'), 2)
-        self.assertIn('<meta property="og:image" content="assets/blue-panda-head.png" />', self.home)
+        self.assertGreaterEqual(self.home.count('assets/blue-panda-head.png?v=634b3574bf63'), 2)
+        self.assertIn('<meta property="og:image" content="assets/blue-panda-head.png?v=634b3574bf63" />', self.home)
 
     def test_landing_footer_has_collapsed_notice_dropdown(self):
         independence = (
@@ -61,7 +61,13 @@ class LandingThemeRegressionTest(unittest.TestCase):
         root_logo = ROOT / 'assets' / 'blue-panda-head.png'
         drip_logo = ROOT / 'drip' / 'assets' / 'blue-panda-head.png'
         self.assertTrue(root_logo.exists())
+        self.assertEqual(
+            hashlib.sha256(root_logo.read_bytes()).hexdigest(),
+            '634b3574bf631b5c529abbbc3210f6435f015b049410d31cb34bcfcf3570aba8',
+        )
         self.assertEqual(hashlib.sha256(root_logo.read_bytes()).hexdigest(), hashlib.sha256(drip_logo.read_bytes()).hexdigest())
+        mobile_logo = ROOT / 'drip-mobile' / 'assets' / 'blue-panda-head.png'
+        self.assertEqual(hashlib.sha256(root_logo.read_bytes()).hexdigest(), hashlib.sha256(mobile_logo.read_bytes()).hexdigest())
         self.assertIn('!assets/blue-panda-head.png', self.vercel_ignore)
 
 

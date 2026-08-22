@@ -11,11 +11,11 @@ for (const entry of ['drip', 'drip-mobile']) {
     assert.ok(fs.existsSync(asset), `${asset} must exist`);
     assert.match(
       html,
-      /<img class="brand-logo" src="assets\/blue-panda-head\.png" alt="">/,
+      /<img class="brand-logo" src="assets\/blue-panda-head\.png\?v=634b3574bf63" alt="">/,
     );
     assert.match(
       html,
-      /<img class="hero-logo" src="assets\/blue-panda-head\.png" alt="X1P" width="813" height="813">/,
+      /<img class="hero-logo" src="assets\/blue-panda-head\.png\?v=634b3574bf63" alt="X1P" width="813" height="813">/,
     );
     assert.match(
       html,
