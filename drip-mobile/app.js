@@ -45,15 +45,15 @@ function formatXnmInput(value) {
 
 function describeBambooCelebration(action, bambooAmount, preview = false) {
   if (!['deposit', 'reinvest'].includes(action)) {
-    throw new Error('BAMBOO celebration supports deposit or reinvest only.');
+    throw new Error('pDRIP celebration supports deposit or reinvest only.');
   }
   if (typeof bambooAmount !== 'bigint' || bambooAmount < 0n || bambooAmount > MAX_U64) {
-    throw new Error('BAMBOO celebration requires a valid on-chain amount.');
+    throw new Error('pDRIP celebration requires a valid on-chain amount.');
   }
   const reinvest = action === 'reinvest';
   return {
     eyebrow: preview ? 'Animation preview' : reinvest ? 'Reinvest confirmed' : 'Deposit confirmed',
-    amount: `+${formatXnm(bambooAmount)} BAMBOO`,
+    amount: `+${formatXnm(bambooAmount)} pDRIP`,
     note: preview
       ? 'Visual preview only · no transaction'
       : reinvest
@@ -165,7 +165,7 @@ function showActionCelebration(action, copy, preview = false, signature = null) 
       ? 'Preview complete · panda back to sleep 😴'
       : action === 'exit'
         ? 'Position closed · panda drifting home 😴'
-        : 'BAMBOO secured · panda back to sleep 😴';
+        : 'pDRIP secured · panda back to sleep 😴';
   }, isConfirmedReinvest ? 5200 : 2400);
   depositCelebrationHideTimer = window.setTimeout(() => {
     celebration.classList.remove('is-playing', 'is-sleeping');
@@ -293,7 +293,7 @@ async function refreshMarketSnapshot() {
 
 const ACTION_CONTENT = {
   claim: ['Claim dividends', '42.681000000 X1P is available in this fictional preview. Claims carry no protocol fee.'],
-  reinvest: ['Reinvest dividends', 'Minimum reinvestment: 1 X1P. A 4% distribution fee applies and 96% becomes new BAMBOO.'],
+  reinvest: ['Reinvest dividends', 'Minimum reinvestment: 1 X1P. A 4% distribution fee applies and 96% becomes new pDRIP.'],
   exit: ['Exit position', 'Preview redemption of principal and liquid dividends. No transaction will be submitted.'],
 };
 
@@ -845,7 +845,7 @@ function initializePage() {
       elements.principal.textContent = `${formatXnm(result.glowWeight)} X1P`;
       const currentWeight = liveGameState ? (liveGameState.position ? liveGameState.position.glowWeight : 0n) : EXAMPLE_GLOW_WEIGHT;
       elements.projectedWeight.textContent = formatXnm(currentWeight + result.glowWeight);
-      elements.validation.textContent = 'Your existing BAMBOO participates in the immediate distribution. Newly created weight does not.';
+      elements.validation.textContent = 'Your existing pDRIP participates in the immediate distribution. Newly created weight does not.';
       elements.validation.style.color = '';
       elements.previewBtn.disabled = false;
     } catch (error) {
@@ -1510,7 +1510,7 @@ function initializePage() {
             updateActiveReceipt(
               signature,
               `${action.title} confirmed · position updated`,
-              `${action.title} finalized on X1 and your BAMBOO, position, and wallet balance are now updated.`,
+              `${action.title} finalized on X1 and your pDRIP, position, and wallet balance are now updated.`,
             );
             const nextAction = action.action === 'exit' || !state.position ? 'deposit' : action.action;
             showAction(nextAction, null, false);
@@ -1527,7 +1527,7 @@ function initializePage() {
           if (mobileResumeRefresh) void mobileResumeRefresh.trigger();
         }
         const finalReceiptText = stateRefreshMatched
-          ? `${action.title} finalized on X1. Your BAMBOO, position, and wallet balance are updated.`
+          ? `${action.title} finalized on X1. Your pDRIP, position, and wallet balance are updated.`
           : `${action.title} finalized on X1. Account indexing is still catching up; this page will keep updating automatically—no reload or retry needed.`;
         setPersistentReceipt(
           signature,
@@ -1593,11 +1593,11 @@ function initializePage() {
       elements.advanceTransaction.hidden = true;
       const title = document.getElementById('modalTitle').textContent;
       const receiptCopy = title.includes('Deposit')
-        ? 'Example changes: wallet −10.000000000 X1P · principal +9.600000000 X1P · BAMBOO +9.600000000.'
+        ? 'Example changes: wallet −10.000000000 X1P · principal +9.600000000 X1P · pDRIP +9.600000000.'
         : title.includes('Exit')
-          ? 'Example changes: wallet +1,327.056000000 X1P · principal closed · BAMBOO removed.'
+          ? 'Example changes: wallet +1,327.056000000 X1P · principal closed · pDRIP removed.'
           : title.includes('Reinvest')
-            ? 'Example changes: rewards −25.000000000 X1P · principal and BAMBOO +24.000000000.'
+            ? 'Example changes: rewards −25.000000000 X1P · principal and pDRIP +24.000000000.'
             : 'Example changes: wallet +42.681000000 X1P · claimable rewards −42.681000000 X1P.';
       elements.receiptChanges.textContent = receiptCopy;
       setReceiptExplorer(null);
