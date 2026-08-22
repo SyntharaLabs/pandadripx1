@@ -15,11 +15,27 @@ class LandingThemeRegressionTest(unittest.TestCase):
         self.assertIn('<body class="landing-page">', self.home)
         self.assertIn('<span>THE PANDA</span>', self.home)
         self.assertIn('<span>IS A SLEEPER.</span>', self.home)
-        self.assertIn('<span class="gradient-text">HEX-INSPIRED.</span>', self.home)
+        self.assertIn('<span class="gradient-text">ORIGINAL MECHANICS.</span>', self.home)
+        self.assertNotIn('<span class="gradient-text">HEX-INSPIRED.</span>', self.home)
         self.assertIn('<span>BUILT ON X1.</span>', self.home)
         self.assertIn('Quiet by design.', self.home)
         self.assertGreaterEqual(self.home.count('assets/blue-panda-head.png'), 2)
         self.assertIn('<meta property="og:image" content="assets/blue-panda-head.png" />', self.home)
+
+    def test_landing_footer_has_collapsed_notice_dropdown(self):
+        independence = (
+            "Panda DRIP is an independent protocol built on X1 with an original codebase. "
+            "Its design was informed by long-term participation concepts used across crypto, "
+            "including concepts popularized by HEX. Panda DRIP is not affiliated with, endorsed "
+            "by, or sponsored by HEX, and does not use HEX code."
+        )
+        self.assertIn('<details><summary>Important notices</summary>', self.home)
+        self.assertIn('PandaDrip Notice.', self.home)
+        self.assertIn('Deposits, claims, reinvestments, exits, swaps, and protocol interactions', self.home)
+        self.assertIn(independence, self.home)
+        self.assertNotIn('<details open><summary>Important notices</summary>', self.home)
+        self.assertIn('.landing-page footer details {', self.styles)
+        self.assertIn('border:1px solid rgba(0,183,255,.2);', self.styles)
 
     def test_signal_section_is_removed(self):
         self.assertNotIn('class="manifesto section"', self.home)

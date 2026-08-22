@@ -41,8 +41,35 @@ class PandaDripUICopyTest(unittest.TestCase):
             self.assertNotIn("BAMBOO", html)
             self.assertIn('<div class="weight-unit">pDRIP</div>', html)
             self.assertEqual(html.count('class="weight-unit"'), 1)
-            self.assertIn("Your pDRIP and rewards.", html)
+            self.assertIn("Your DRIP rewards", html)
+            self.assertNotIn("Your pDRIP and rewards.", html)
             self.assertIn('.bamboo-mark{display:none}', html)
+
+    def test_dashboard_uses_landing_blue_black_visual_tokens(self):
+        for entry in ENTRIES:
+            html = (ROOT / entry / "index.html").read_text()
+            self.assertIn('--gold:#00b7ff;', html, entry)
+            self.assertIn('--gold-light:#62cfff;', html, entry)
+            self.assertIn('--gold-deep:#065a78;', html, entry)
+            self.assertIn('--line:#18303b;', html, entry)
+            self.assertIn('--portal-gold:#00b7ff;', html, entry)
+            self.assertNotIn('rgba(216,173,87', html, entry)
+            self.assertNotIn('rgba(240,207,133', html, entry)
+
+    def test_dashboard_footer_has_collapsed_notice_dropdown(self):
+        independence = (
+            "Panda DRIP is an independent protocol built on X1 with an original codebase. "
+            "Its design was informed by long-term participation concepts used across crypto, "
+            "including concepts popularized by HEX. Panda DRIP is not affiliated with, endorsed "
+            "by, or sponsored by HEX, and does not use HEX code."
+        )
+        for entry in ENTRIES:
+            html = (ROOT / entry / "index.html").read_text()
+            self.assertIn('<details><summary>Important notices</summary>', html, entry)
+            self.assertIn('PandaDrip Notice.', html, entry)
+            self.assertIn('Deposits, claims, reinvestments, exits, swaps, and protocol interactions', html, entry)
+            self.assertIn(independence, html, entry)
+            self.assertNotIn('<details open><summary>Important notices</summary>', html, entry)
 
     def test_dynamic_runtime_copy_uses_pdrip_but_internal_names_remain_stable(self):
         for entry in ENTRIES:

@@ -207,6 +207,20 @@ footer > p { color:var(--gold); font-size:12px; font-weight:900; text-transform:
 footer .risk { max-width:780px; margin:34px auto; color:#656565; font-weight:500; letter-spacing:0; text-transform:none; font-size:11px; line-height:1.7; }
 .footer-bottom { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:24px; color:#666; font-size:9px; font-weight:900; letter-spacing:.15em; }
 .footer-bottom a { color:var(--gold); }
+.landing-page footer details {
+  width:min(920px,100%); margin:4px auto 10px; border:1px solid rgba(0,183,255,.2); border-radius:14px;
+  background:rgba(7,16,24,.76); text-align:left;
+}
+.landing-page footer details summary {
+  display:flex; align-items:center; justify-content:space-between; padding:15px 17px; color:#c6d5dc;
+  font-size:11px; font-weight:750; letter-spacing:.06em; cursor:pointer; list-style:none;
+}
+.landing-page footer details summary::-webkit-details-marker { display:none; }
+.landing-page footer details summary::after { content:"+"; color:var(--gold); font-size:16px; }
+.landing-page footer details[open] summary::after { content:"−"; }
+.landing-page footer details>div { padding:0 17px 16px; border-top:1px solid var(--line); }
+.landing-page footer details p { max-width:none; margin:14px 0 0; color:#8296a0; font-size:11px; line-height:1.65; }
+.landing-page footer details strong { color:#c6d5dc; }
 .toast { position:fixed; z-index:50; left:50%; bottom:28px; transform:translate(-50%,120px); padding:14px 18px; background:var(--white); color:#080808; font-size:10px; font-weight:950; letter-spacing:.16em; box-shadow:0 20px 60px rgba(0,0,0,.5); transition:transform .35s cubic-bezier(.2,.8,.2,1); }
 .toast.show { transform:translate(-50%,0); }
 .sound-toggle { position:fixed; z-index:45; left:18px; bottom:calc(18px + env(safe-area-inset-bottom)); min-height:42px; padding:10px 15px; border:1px solid rgba(0,183,255,.38); border-radius:999px; background:rgba(7,12,15,.88); backdrop-filter:blur(18px) saturate(130%); box-shadow:0 12px 36px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.06); color:var(--white); font:800 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
