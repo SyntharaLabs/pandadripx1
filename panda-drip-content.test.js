@@ -114,19 +114,39 @@ test('marketing page presents the deployed protocol without stale preview claims
   assert.doesNotMatch(home, /TRANSACTION-DISABLED PREVIEW|public preview cannot submit transactions/i);
 });
 
+test('white paper matches the verified Panda DRIP branding and V1 UI language', () => {
+  assert.match(paper, /<img class="brand-logo" src="assets\/blue-panda-head\.png\?v=634b3574bf63" alt="">\s*<span>Panda DRIP<\/span>/);
+  assert.match(paper, /class="paper-hero-art"/);
+  assert.match(paper, /Blue dripping Panda DRIP face/);
+  assert.match(paper, /PLAIN-ENGLISH WHITE PAPER · CURRENT EDITION/);
+  assert.doesNotMatch(paper, /DRAFT 0\.1|BAMBOO/);
+  assert.match(paper, /pDRIP/g);
+  assert.match(paper, /Total X1P converted to DRIP/);
+  assert.match(paper, /Your DRIP rewards/);
+  assert.match(paper, /Connect Wallet/);
+  assert.match(paper, /cyan reinvest celebration/i);
+  assert.match(paper, /<details><summary>Important notices<\/summary>/);
+  assert.match(paper, /not affiliated with, endorsed by, or sponsored by HEX/);
+  assert.match(paper, /href="drip\/"/);
+  assert.match(styles, /\.paper-body\s*\{[^}]*--gold:#00b7ff;[^}]*--gold-2:#62cfff;[^}]*--line:rgba\(98,207,255,\.16\)/s);
+  assert.match(styles, /\.paper-hero-art/);
+  assert.match(styles, /\.paper-hero-art \{ position:absolute;[^}]*top:150px;/s);
+});
+
 test('white paper is approachable, exact, and candid about risk and release status', () => {
   assert.ok(paper.length > 3000, 'white paper must contain a substantive explanation');
   assert.match(paper, /plain[- ]English/i);
   assert.match(paper, /deployed/i);
   assert.match(paper, /initialized/i);
-  assert.match(paper, /paused/i);
+  assert.match(paper, /current protocol state/i);
+  assert.doesNotMatch(paper, /initialized paused/i);
   assert.doesNotMatch(paper, /not yet deployed|not deployed/i);
   assert.match(paper, /2%/);
   assert.match(paper, /4%/);
   assert.match(paper, /96%/);
   assert.match(paper, /no additional exit fee|not an additional exit fee/i);
   assert.match(paper, /non-transferable/i);
-  assert.match(paper, /large BAMBOO holder/i);
+  assert.match(paper, /large pDRIP holder/i);
   assert.match(paper, /market price/i);
   assert.match(paper, /smart-contract/i);
   assert.match(paper, /liquidity/i);
