@@ -20,7 +20,20 @@ class LandingThemeRegressionTest(unittest.TestCase):
         self.assertIn('<span>BUILT ON X1.</span>', self.home)
         self.assertIn('Quiet by design.', self.home)
         self.assertGreaterEqual(self.home.count('assets/blue-panda-head.png?v=634b3574bf63'), 2)
-        self.assertIn('<meta property="og:image" content="assets/blue-panda-head.png?v=634b3574bf63" />', self.home)
+
+    def test_social_preview_uses_absolute_versioned_blue_panda_card(self):
+        social_url = 'https://pandadripx1.vercel.app/assets/panda-drip-social-blue-v2.png'
+        social_card = ROOT / 'assets' / 'panda-drip-social-blue-v2.png'
+        self.assertTrue(social_card.exists())
+        self.assertEqual(hashlib.sha256(social_card.read_bytes()).hexdigest(), '701a0532313a06f2c3b573e56056e0260935d2a1652855579d3fd8a302ff7086')
+        self.assertIn(f'<meta property="og:image" content="{social_url}" />', self.home)
+        self.assertIn(f'<meta property="og:image:secure_url" content="{social_url}" />', self.home)
+        self.assertIn('<meta property="og:image:width" content="1200" />', self.home)
+        self.assertIn('<meta property="og:image:height" content="630" />', self.home)
+        self.assertIn('<meta property="og:image:alt" content="Blue dripping Panda DRIP bear" />', self.home)
+        self.assertIn('<meta name="twitter:card" content="summary_large_image" />', self.home)
+        self.assertIn(f'<meta name="twitter:image" content="{social_url}" />', self.home)
+        self.assertIn('!assets/panda-drip-social-blue-v2.png', self.vercel_ignore)
 
     def test_landing_footer_has_collapsed_notice_dropdown(self):
         independence = (
