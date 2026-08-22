@@ -82,7 +82,7 @@ a{color:inherit}
 .hero-link{min-height:44px;display:inline-flex;align-items:center;padding:10px 4px;margin-left:8px;color:var(--ivory-soft);font-size:12px;text-decoration:none;border-bottom:1px solid var(--gold-deep)}
 .hero-link:hover{color:var(--gold-light);border-color:var(--gold)}
 .hero-art{position:relative;align-self:stretch;display:grid;place-items:center;min-height:240px;overflow:hidden}
-.hero-art:before,.hero-art:after{content:"";position:absolute;background:var(--line);pointer-events:none}
+.hero-art:before,.hero-art:after{display:none}
 .hero-art:before{width:1px;height:82%;left:0;top:9%}
 .hero-art:after{height:1px;width:82%;left:9%;bottom:0}
 .hero-logo{display:block;width:min(100%,250px);height:auto;object-fit:contain;position:relative;z-index:1}
@@ -304,7 +304,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
 <div class="topnote" role="status"><strong>X1 MAINNET</strong> Connected actions use the deployed protocol with transaction review and finalized verification.</div>
 <nav class="nav">
   <div class="wrap">
-    <a class="brand" href="#protocol" aria-label="Panda Drip home"><img class="brand-logo" src="assets/panda-drip-logo.svg" alt=""><span class="brand-copy"><strong>X1P</strong><span>Panda Drip</span></span></a>
+    <a class="brand" href="#protocol" aria-label="Panda Drip home"><img class="brand-logo" src="assets/blue-panda-head.png" alt=""><span class="brand-copy"><strong>X1P</strong><span>Panda Drip</span></span></a>
     <div class="nav-actions"><div class="navlinks"><a href="#position">Position</a><a href="#how">Mechanics</a><a href="#ecosystem">Ecosystem</a></div><details class="dashboard-market"><summary>Market</summary><div class="dashboard-market-panel"><a href="https://x1scr.xyz/token/7nEco1MkUtvGPhPRB6VfZZ1Hb8WyTxi9pUNSQevQtu1g?pool=2YxJ2gyBL96ucHbK52zCURuPcjkwZ6D4zzAy6ofxThML" target="_blank" rel="noopener noreferrer">Panda chart on X1Scr<small>Price, pool and market activity ↗</small></a><a href="https://app.xdex.xyz/swap" target="_blank" rel="noopener noreferrer">Swap on XDEX<small>Open the X1 swap interface ↗</small></a></div></details><button id="connectWallet" class="button wallet-connect" type="button">Connect wallet</button></div>
   </div>
 </nav>
@@ -318,7 +318,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
       <div class="hero-stats" aria-label="Live Panda Drip contract stats" aria-live="polite"><div class="hero-contract"><span class="label">Contract balance</span><b id="heroContractBalance" class="mono">Connect to load</b><small>Live global game balance</small></div><div class="hero-contract"><span class="label">Active wallets</span><b id="heroActiveWallets" class="mono">Loading…</b><small id="heroActiveWalletsStatus">Unique wallets with an open Panda Drip position</small></div></div>
       <div class="hero-actions"><button class="button primary" type="button" data-wallet-menu>Connect wallet</button><a class="hero-link" href="#how">Explore the mechanics</a></div>
     </div>
-    <figure class="hero-art"><img class="hero-logo" src="assets/panda-drip-logo.svg" alt="X1P" width="640" height="640"></figure>
+    <figure class="hero-art"><img class="hero-logo" src="assets/blue-panda-head.png" alt="X1P" width="813" height="813"></figure>
   </section>
   <section class="market-strip" aria-label="Live X1P market" aria-live="polite">
     <div class="market-cell market-price"><span class="label">Live X1P price</span><b id="marketPrice" class="mono">Loading…</b><span id="marketChange" class="market-change" data-direction="flat">—</span></div>
