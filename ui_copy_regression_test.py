@@ -88,6 +88,17 @@ class PandaDripUICopyTest(unittest.TestCase):
             )
             self.assertIn('@media(max-width:520px){\n  .dashboard-market{display:none}', html)
 
+    def test_mobile_hero_logo_is_visible_top_right_without_overlap(self):
+        expected = (
+            '.hero-copy{padding-top:104px}.hero-art{display:grid;position:absolute;right:0;top:10px;'
+            'width:clamp(88px,27vw,104px);height:clamp(88px,27vw,104px);min-height:0;'
+            'place-items:center;pointer-events:none}.hero-art .hero-logo{width:100%;max-width:none;transform:none}'
+        )
+        for entry in ENTRIES:
+            html = (ROOT / entry / "index.html").read_text()
+            self.assertNotIn('.hero-art{display:none}', html, entry)
+            self.assertIn(expected, html, entry)
+
     def test_position_summary_is_simplified_without_removing_bound_nodes(self):
         for entry in ENTRIES:
             html = (ROOT / entry / "index.html").read_text()
