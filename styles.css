@@ -25,6 +25,15 @@ body {
   font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow-x: hidden;
 }
+.landing-page {
+  --gold: #00b7ff;
+  --gold-2: #62cfff;
+  --line: rgba(98,207,255,.15);
+  background:
+    radial-gradient(circle at 82% 8%, rgba(0,183,255,.14), transparent 30rem),
+    radial-gradient(circle at 14% 42%, rgba(32,112,164,.07), transparent 34rem),
+    #030608;
+}
 body::selection { background: var(--gold); color: #000; }
 a { color: inherit; text-decoration: none; }
 button { color: inherit; font: inherit; }
@@ -51,6 +60,7 @@ img { display: block; max-width: 100%; }
   border-bottom: 1px solid var(--line); position: relative; z-index: 10;
 }
 .brand { display: inline-flex; align-items: center; gap: 4px; font-weight: 950; font-style: italic; font-size: 21px; letter-spacing: -.05em; width: fit-content; }
+.brand-logo { width:38px; height:38px; margin-right:8px; object-fit:contain; filter:drop-shadow(0 0 14px rgba(0,183,255,.28)); }
 .brand-x { color: var(--gold); font-size: 1.25em; text-shadow: 0 0 18px rgba(245,168,0,.5); }
 nav { display: flex; align-items:center; gap: 36px; }
 nav>a,nav summary { color: #aaa; font-size: 12px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; transition: color .2s; }
@@ -205,6 +215,28 @@ footer .risk { max-width:780px; margin:34px auto; color:#656565; font-weight:500
 .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1); }
 .reveal.visible { opacity:1; transform:none; }
 
+/* Panda DRIP landing theme */
+.landing-page .cursor-glow {
+  background:radial-gradient(circle at 50% 50%,rgba(98,207,255,.10),rgba(0,183,255,.07) 34%,transparent 70%);
+}
+.landing-page .pulse { animation:landing-pulse 2s infinite; }
+@keyframes landing-pulse { 70% { box-shadow:0 0 0 10px rgba(0,183,255,0); } 100% { box-shadow:0 0 0 0 rgba(0,183,255,0); } }
+.landing-page h1 { font-size:clamp(54px,6.2vw,96px); line-height:.9; }
+.landing-page .gradient-text { background:linear-gradient(100deg,#00b7ff,#bceeff 58%,#438dff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 28px rgba(0,183,255,.2)); }
+.landing-page .button-primary { box-shadow:0 10px 40px rgba(0,183,255,.2); }
+.landing-page .hero-frame { inset:10%; overflow:visible; border: 0; border-radius: 0; box-shadow:none; }
+.landing-page .hero-frame::after { display:none; }
+.landing-page .hero-frame img { width:100%; height:100%; object-fit:contain; transform:none; filter:drop-shadow(0 28px 70px rgba(0,0,0,.62)) drop-shadow(0 0 34px rgba(0,183,255,.18)); }
+.landing-page .orbit { display:none; }
+.landing-page .hero-badge { border-color:rgba(98,207,255,.22);background:rgba(3,9,13,.78); }
+.landing-page .ticker { background:linear-gradient(90deg,#008dcc,#2bcaff); }
+.landing-page .drip-halo { background:radial-gradient(circle,rgba(0,183,255,.28),rgba(30,113,165,.10) 46%,transparent 70%); }
+.landing-page .mechanics-callout { background:linear-gradient(100deg,rgba(0,183,255,.10),rgba(14,53,78,.08)); }
+.landing-page .contract-box { border-color:rgba(0,183,255,.3);background:rgba(0,183,255,.055); }
+.landing-page .text-link { border-color:rgba(0,183,255,.35); }
+.landing-page .join-glow { background:radial-gradient(circle,rgba(0,183,255,.12),transparent 68%); }
+.landing-page .footer-brand .brand-logo { width:54px;height:54px; }
+
 @media (max-width: 1000px) {
   .site-header { grid-template-columns:1fr auto auto; gap:14px; }
   nav { display:block; }
@@ -225,7 +257,10 @@ footer .risk { max-width:780px; margin:34px auto; color:#656565; font-weight:500
 @media (max-width: 680px) {
   .site-header,.hero,.section,footer { width:min(calc(100% - 30px),var(--max)); }
   .site-header { height:68px; }
+  .landing-page .site-header { grid-template-columns:1fr auto; }
+  .landing-page .site-header nav { display:none; }
   .brand { font-size:18px; }
+  .landing-page .brand { white-space:nowrap; }
   nav summary { font-size:9px; letter-spacing:.1em; }
   .market-menu summary::after { margin-left:5px; }
   .market-menu-panel { position:fixed; top:68px; left:15px; right:15px; width:auto; transform:none; }
@@ -240,6 +275,7 @@ footer .risk { max-width:780px; margin:34px auto; color:#656565; font-weight:500
   .drip-facts span,.drip-facts span+span { padding:14px 0; border-left:0; border-bottom:1px solid var(--line); }
   .drip-facts span:last-child { border-bottom:0; }
   h1 { font-size:clamp(56px,18vw,82px); }
+  .landing-page h1 { font-size:clamp(46px,14vw,68px); }
   .hero-lead { margin-top:24px; font-size:17px; }
   .hero-actions { display:grid; grid-template-columns:1fr; }
   .button { width:100%; }

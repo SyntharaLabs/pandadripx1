@@ -814,8 +814,8 @@ function initializePage() {
     facts[0].textContent = `${formatXnmDisplay(position.glowWeight)} X1P`;
     facts[1].textContent = `${formatXnmDisplay(position.deferredExitReserve)} X1P`;
     facts[2].textContent = `${formatXnmDisplay(position.glowWeight + state.claimable)} X1P`;
-    facts[3].textContent = `${formatXnmDisplay(protocol.vaultXnm)} X1P`;
-    document.querySelector('.quickfacts .contract small').textContent = 'Live global game balance';
+    facts[3].textContent = `${formatXnmDisplay(protocol.totalGlowWeight)} pDRIP`;
+    document.querySelector('.quickfacts .contract small').textContent = 'Live protocol-wide pDRIP';
     if (!elements.actionCard.hidden && currentAction === 'exit') {
       renderExitPanel(elements.otherPanel, state);
     } else if (!elements.actionCard.hidden && (currentAction === 'claim' || currentAction === 'reinvest')) {

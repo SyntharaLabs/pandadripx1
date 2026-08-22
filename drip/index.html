@@ -98,12 +98,13 @@ a{color:inherit}
 .market-source{min-width:150px;padding:18px 0 18px 22px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;text-align:right}
 .market-source a{color:var(--gold-light);font-size:11px;text-decoration:none;border-bottom:1px solid var(--gold-deep)}
 .market-source small{color:var(--muted);font-size:9px}
-.protocol-strip{display:grid;grid-template-columns:1.25fr repeat(3,1fr);border-bottom:1px solid var(--line);margin-bottom:56px}
-.protocol-strip>div{min-width:0;padding:21px 22px;border-right:1px solid var(--line)}
-.protocol-strip>div:first-child{padding-left:0}
-.protocol-strip>div:last-child{border-right:0;padding-right:0}
-.protocol-strip b{display:block;margin-top:7px;color:var(--ivory);font-size:14px;font-weight:580}
-.protocol-strip small{color:var(--muted);font-size:11px;line-height:1.5}
+.protocol-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 56px;padding:8px;border:1px solid rgba(98,207,255,.18);border-radius:18px;background:linear-gradient(145deg,rgba(8,19,26,.9),rgba(5,9,12,.82));-webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%);box-shadow:0 18px 55px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045)}
+.protocol-strip>div{min-width:0;padding:18px 20px;border-right:1px solid rgba(98,207,255,.12);border-radius:11px;transition:background .18s ease}
+.protocol-strip>div:hover{background:rgba(98,207,255,.045)}
+.protocol-strip>div:last-child{border-right:0}
+.protocol-strip .label{color:#62cfff}
+.protocol-strip b{display:block;margin-top:7px;color:#f1f5f7;font-size:14px;font-weight:620}
+.protocol-strip small{display:block;margin-top:5px;color:#8998a0;font-size:11px;line-height:1.5}
 .wallet-asset-bar{margin:0 0 18px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid rgba(240,207,133,.24);border-radius:18px;background:linear-gradient(135deg,rgba(240,207,133,.09),rgba(255,255,255,.025));-webkit-backdrop-filter:blur(22px) saturate(135%);backdrop-filter:blur(22px) saturate(135%);box-shadow:0 0 30px rgba(216,173,87,.1),inset 0 1px rgba(255,255,255,.07)}
 .wallet-asset-bar b{display:block;margin-top:7px;color:var(--gold-light);font-size:clamp(22px,3vw,34px);font-weight:560;text-shadow:0 0 22px rgba(240,207,133,.22)}
 .wallet-asset-meta{min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:7px;text-align:right}.wallet-asset-meta span{max-width:430px;color:var(--ivory-soft);font-size:10px;overflow-wrap:anywhere}.wallet-asset-meta small{color:var(--muted);font-size:9px}
@@ -149,10 +150,11 @@ a{color:inherit}
 .reward-gain+ .reward-gain{padding-left:18px;border-left:1px solid var(--line)}
 .reward-gain span{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.12em}
 .reward-gain b{display:block;margin-top:7px;color:var(--ivory);font-size:12px}
-.quickfacts{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.quickfacts{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
 .fact{min-width:0;padding:22px 20px 22px 0;background:transparent;border-right:1px solid var(--line)}
 .fact:not(:first-child){padding-left:20px}
 .fact:last-child{border-right:0;padding-right:0}
+.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.fact:nth-child(3){padding-left:0}
 .fact .label{min-height:2.6em;line-height:1.35}
 .fact b{display:block;margin-top:11px;color:var(--ivory);font-size:clamp(11px,1.13vw,14px);line-height:1.4;letter-spacing:-.035em;overflow-wrap:anywhere}
 .fact small{display:block;margin-top:6px;color:var(--muted);font-size:10px;line-height:1.4}
@@ -271,7 +273,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
 @media(max-width:900px){
   .hero{grid-template-columns:1fr minmax(200px,.48fr);min-height:290px;gap:24px}.hero h1{font-size:clamp(43px,6.4vw,58px)}
   #emptyState{grid-template-columns:180px minmax(0,1fr)}#emptyState .state-actions{grid-column:1/-1;justify-content:flex-start}
-  .protocol-strip{grid-template-columns:1fr 1fr}.protocol-strip>div{border-bottom:1px solid var(--line)}.protocol-strip>div:nth-child(2){border-right:0}.protocol-strip>div:nth-last-child(-n+2){border-bottom:0}.protocol-strip>div:nth-child(3){padding-left:0}
+  .protocol-strip{grid-template-columns:1fr 1fr}.protocol-strip>div{border-bottom:1px solid rgba(98,207,255,.12)}.protocol-strip>div:nth-child(2){border-right:0}.protocol-strip>div:nth-last-child(-n+2){border-bottom:0}
   .dashboard{grid-template-columns:1fr}.weight-card,.reward-card{padding:30px 0}.reward-card{border-left:0;border-top:1px solid var(--line)}
   .actiongrid{grid-template-columns:1fr;gap:26px}.preview{padding:18px 0 0;border-left:0;border-top:1px solid var(--line-bright)}
   .steps{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}.step:nth-child(3){padding-left:0}
@@ -289,10 +291,10 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
   body{padding-bottom:env(safe-area-inset-bottom)}.wrap{width:calc(100% - 24px)}.topnote{font-size:9px;line-height:1.5}.nav{height:auto;min-height:72px;padding-top:env(safe-area-inset-top)}.nav>.wrap{gap:8px}.brand{gap:8px}.brand-logo{width:40px;height:40px}.brand-copy{flex-direction:column;align-items:flex-start;gap:3px}.brand-copy strong{font-size:16px}.brand-copy span{display:block;font-size:8px}.wallet-connect{min-width:124px;max-width:142px;padding:9px 8px;font-size:10px}
   .hero{min-height:auto;grid-template-columns:1fr;padding:22px 0 20px}.hero h1{font-size:clamp(38px,12vw,49px)}.hero-lead{font-size:14px}.hero-actions{display:grid;grid-template-columns:1fr 1fr}.hero-actions .button,.hero-link{width:100%;justify-content:center;margin-left:0}.hero-link{font-size:10px;padding-left:2px;padding-right:2px}.hero-art{display:none}
   .market-strip{margin-bottom:20px}.market-cell b{font-size:15px}.market-cell:nth-child(2) b{font-size:12px;letter-spacing:-.04em}.market-cell small{font-size:9px}.market-change{display:block;margin:6px 0 0}.market-source{font-size:9px}
-  .protocol-strip{grid-template-columns:1fr}.protocol-strip>div{padding:17px 0!important;border-right:0!important;border-bottom:1px solid var(--line)!important}.protocol-strip>div:last-child{border-bottom:0!important}
+  .protocol-strip{grid-template-columns:1fr;padding:7px}.protocol-strip>div{padding:17px 14px!important;border-right:0!important;border-bottom:1px solid rgba(98,207,255,.12)!important}.protocol-strip>div:last-child{border-bottom:0!important}
   .wallet-asset-bar{padding:16px;flex-direction:column;gap:12px;border-radius:16px}.wallet-asset-meta{align-items:flex-start;text-align:left}.wallet-asset-bar b{font-size:24px}.wallet-state{padding:22px 16px;min-height:180px;border-radius:18px}.wallet-state h2{font-size:28px}.wallet-state p{font-size:13px}.state-actions{width:100%;display:grid;grid-template-columns:1fr}.state-actions .button{width:100%}
   .dashboard{padding:0 16px;border-radius:18px}
-  .weight-card,.reward-card{min-height:auto;padding:25px 0}.weight-value,.reward-value{font-size:clamp(33px,12vw,47px)}.cardtop{align-items:flex-start}.tag{max-width:54%;font-size:8px}.weight-actions,.reward-actions{display:grid;grid-template-columns:1fr}.weight-actions .button,.reward-actions .button{width:100%}
+  .weight-card,.reward-card{min-height:auto;padding:25px 0}.weight-value{font-size:clamp(29px,9.6vw,40px);white-space:nowrap;overflow-wrap:normal}.reward-value{font-size:clamp(33px,12vw,47px)}.cardtop{align-items:flex-start}.tag{max-width:54%;font-size:8px}.weight-actions,.reward-actions{display:grid;grid-template-columns:1fr}.weight-actions .button,.reward-actions .button{width:100%}
   .quickfacts{grid-template-columns:1fr}.fact,.fact:not(:first-child){padding:18px 0;border-right:0;border-bottom:1px solid var(--line)}.fact:last-child{border-bottom:0}.fact .label{min-height:0}
   .staking-portal{margin-left:-2px;margin-right:-2px;padding:16px 12px 2px;border-radius:18px}.staking-portal .action-card{padding:22px 14px}.action-card{padding:27px 0}.action-card-head{margin-bottom:22px}.actionfoot{align-items:flex-start;flex-direction:column}.actionfoot .button{width:100%}.inputline{gap:7px}.inputline input{font-size:20px}.max-button{padding:9px 8px}.row{gap:10px}.row strong{text-align:right}
   .steps{grid-template-columns:1fr}.step,.step:not(:first-child){padding:20px 0;border-right:0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}.how{margin-top:52px}.how h2{font-size:39px}
@@ -316,8 +318,8 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
       <span class="eyebrow" aria-hidden="true"></span>
       <h1 class="split-title"><span>Stake X1P.</span><span>Earn pDRIP.</span></h1>
       <p class="hero-lead">Stake X1P, build pDRIP weight, and watch activity-driven Sleepy Yield from one clear position view.</p>
-      <div class="hero-stats" aria-label="Live Panda Drip contract stats" aria-live="polite"><div class="hero-contract"><span class="label">Contract balance</span><b id="heroContractBalance" class="mono">Connect to load</b><small>Live global game balance</small></div><div class="hero-contract"><span class="label">Active wallets</span><b id="heroActiveWallets" class="mono">Loading…</b><small id="heroActiveWalletsStatus">Unique wallets with an open Panda Drip position</small></div></div>
-      <div class="hero-actions"><button class="button primary" type="button" data-wallet-menu hidden aria-hidden="true" tabindex="-1">Connect wallet</button><a class="hero-link" href="#how">Explore the mechanics</a></div>
+      <div class="hero-stats" hidden aria-hidden="true" aria-label="Live Panda Drip contract stats" aria-live="polite"><div class="hero-contract"><span class="label">Contract balance</span><b id="heroContractBalance" class="mono">Connect to load</b><small>Live global game balance</small></div><div class="hero-contract"><span class="label">Active wallets</span><b id="heroActiveWallets" class="mono">Loading…</b><small id="heroActiveWalletsStatus">Unique wallets with an open Panda Drip position</small></div></div>
+      <div class="hero-actions"><button class="button primary" type="button" data-wallet-menu hidden aria-hidden="true" tabindex="-1">Connect wallet</button><a class="hero-link" href="#how" hidden aria-hidden="true" tabindex="-1">Explore the mechanics</a></div>
     </div>
     <figure class="hero-art"><img class="hero-logo" src="assets/blue-panda-head.png" alt="X1P" width="813" height="813"></figure>
   </section>
@@ -343,18 +345,13 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
     </div>
   </section>
   <section id="loadingState" class="card wallet-state" hidden aria-live="polite" aria-label="Loading position"><div><div class="skeleton wide"></div><div class="skeleton value"></div><div class="skeleton short"></div></div></section>
-  <section id="emptyState" class="card wallet-state" hidden><div id="walletAddress" class="wallet-address mono" hidden></div><div class="empty-glow"><span class="label bamboo-label">Your pDRIP <img class="bamboo-mark" src="assets/bamboo-icon.png" alt=""></span><b class="mono">0.000</b><small>No active position</small></div><div><span class="label">Connected position</span><h2>Start building pDRIP.</h2><p>This wallet has no Panda Drip position yet. Enter with at least 1 X1P to begin.</p></div><div class="state-actions"><button class="button primary" type="button" data-action-target="deposit">Add X1P</button><button id="disconnectWallet" class="button" type="button">Disconnect</button></div></section>
+  <section id="emptyState" class="card wallet-state" hidden><div id="walletAddress" class="wallet-address mono" hidden></div><div class="empty-glow"><span class="label bamboo-label">Your DRIP <img class="bamboo-mark" src="assets/bamboo-icon.png" alt=""></span><b class="mono">0.000</b><small>pDRIP</small></div><div><span class="label">Connected position</span><h2>Start building pDRIP.</h2><p>This wallet has no Panda Drip position yet. Enter with at least 1 X1P to begin.</p></div><div class="state-actions"><button class="button primary" type="button" data-action-target="deposit">Add X1P</button><button id="disconnectWallet" class="button" type="button">Disconnect</button></div></section>
   <section class="dashboard" id="position" hidden>
-    <article class="card weight-card"><div class="cardtop"><span class="label bamboo-label">Your pDRIP <img class="bamboo-mark" src="assets/bamboo-icon.png" alt=""></span><span class="tag">Simulated · not connected</span></div><div class="weight-value mono">1,284.38</div><div class="weight-unit">pDRIP</div><span class="poolshare">7.672% of simulated pool</span><p class="weight-copy"><strong>1 pDRIP = 1 X1P of redeemable principal when you exit.</strong> pDRIP also determines your share of future activity distributions.</p><div class="weight-actions"><button class="button primary" type="button" data-action-target="deposit">Add X1P</button><button class="button ghost" type="button" data-action-target="exit">Review exit</button></div></article>
+    <article class="card weight-card"><div class="cardtop"><span class="label bamboo-label">Your DRIP <img class="bamboo-mark" src="assets/bamboo-icon.png" alt=""></span><span class="tag">Simulated · not connected</span></div><div class="weight-value mono">1,284.38</div><div class="weight-unit">pDRIP</div><span class="poolshare">7.672% of simulated pool</span><p class="weight-copy"><strong>1 pDRIP = 1 X1P of redeemable principal when you exit.</strong> pDRIP also determines your share of future activity distributions.</p><div class="weight-actions"><button class="button primary" type="button" data-action-target="deposit">Add X1P</button><button class="button ghost" type="button" data-action-target="exit">Review exit</button></div></article>
     <article class="card reward-card"><div class="cardtop"><span class="label">Sleepy Yield</span><span class="tag">Simulated position · wallet not connected</span></div><div class="reward-value mono">42.68</div><div class="reward-unit">X1P available now</div><div class="reward-gains"><div class="reward-gain"><span>Today</span><b class="mono">+0.842 X1P</b></div><div class="reward-gain"><span>Lifetime dividends</span><b class="mono">360.773 X1P</b></div></div><div class="reward-actions"><button class="button primary" type="button" data-action-target="reinvest">Reinvest rewards</button><button class="button" type="button" data-action-target="claim">Claim X1P</button></div></article>
-    <div class="card quickfacts"><div class="fact"><span class="label">Redeemable principal</span><b class="mono">1,284.38 X1P</b><small>Returned when you exit</small></div><div class="fact"><span class="label">Deferred exit dividend</span><b class="mono">71.35 X1P</b><small>Paid to remaining holders on exit</small></div><div class="fact"><span class="label">Current exit payout</span><b class="mono">1,327.06 X1P</b><small>Principal + claimable rewards</small></div><div class="fact contract"><span class="label">Contract balance</span><b class="mono">18,462.50 X1P</b><small>Example global balance</small></div></div>
+    <div class="card quickfacts"><div class="fact"><span class="label">Redeemable principal</span><b class="mono">1,284.38 X1P</b><small>Returned when you exit</small></div><div class="fact"><span class="label">Deferred exit dividend</span><b class="mono">71.35 X1P</b><small>Paid to remaining holders on exit</small></div><div class="fact"><span class="label">Current exit payout</span><b class="mono">1,327.06 X1P</b><small>Principal + claimable rewards</small></div><div class="fact contract"><span class="label">Total X1P converted to DRIP</span><b class="mono">Connect to load</b><small>Live protocol-wide pDRIP</small></div></div>
   </section>
-  <section class="protocol-strip" aria-label="Protocol facts">
-    <div><span class="label">Asset</span><b>X1P only</b><small>No additional wallet token is created.</small></div>
-    <div><span class="label">Entry</span><b>2% distributed now</b><small>To existing pDRIP.</small></div>
-    <div><span class="label">Reserve</span><b>2% held for exit</b><small>Funded when the position begins.</small></div>
-    <div><span class="label">Position</span><b>96% pDRIP</b><small>Also redeemable principal.</small></div>
-  </section>
+
   <details id="activityHistory" class="card activity" hidden><summary><span><span class="label">Position activity</span><b>Recent X1P movements</b></span><span class="activity-toggle">Show</span></summary><div class="activity-list"><div><span>Dividend received</span><b class="mono">+0.842000000 X1P</b><small>Example · today</small></div><div><span>Reinvested</span><b class="mono">−25.000000000 X1P</b><small>Example · 3 days ago</small></div><div><span>Deposited</span><b class="mono">+1,000.000000000 X1P</b><small>Example · 18 days ago</small></div></div></details>
   <section id="actionCard" class="card action-card" hidden aria-labelledby="actionTitle">
     <div class="action-card-head"><div><span class="label">Example action</span><h2 id="actionTitle">Add X1P</h2></div><button id="closeAction" class="close-action" type="button" aria-label="Close action">Close</button></div>
@@ -363,6 +360,12 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
   </section>
   </section>
   <section class="card how" id="how"><div class="how-header"><div><span class="label">Transparent mechanics</span><h2>Four actions. One asset.</h2><p>No additional tokens are created. pDRIP is internal, non-transferable staking weight—not a separate token.</p></div><span class="tag">Activity-driven · no guaranteed return</span></div><div class="steps"><div class="step"><span class="stepn">01 / Enter</span><b>Enter with X1P</b><p>At entry, a 2% entry fee is distributed immediately to existing pDRIP, while a 2% exit fee is locked in the contract's exit escrow. The remaining 96% becomes redeemable principal and pDRIP.</p></div><div class="step"><span class="stepn">02 / Build</span><b>Build pDRIP</b><p>Your pDRIP determines your share of future deposit, reinvestment and exit distributions.</p></div><div class="step"><span class="stepn">03 / Choose</span><b>Claim or reinvest</b><p>Claim rewards as X1P with no fee, or reinvest at 4% to add more pDRIP.</p></div><div class="step"><span class="stepn">04 / Exit</span><b>Exit to X1P</b><p>No new exit fee is taken when you leave. The 2% stays in escrow until your exit, then goes to remaining pDRIP. The final player receives residual escrow and rounding dust.</p></div></div></section>
+  <section class="protocol-strip" aria-label="Protocol facts">
+    <div><span class="label">Asset</span><b>X1P only</b><small>No additional wallet token is created.</small></div>
+    <div><span class="label">Entry</span><b>2% distributed now</b><small>To existing pDRIP.</small></div>
+    <div><span class="label">Reserve</span><b>2% held for exit</b><small>Funded when the position begins.</small></div>
+    <div><span class="label">Position</span><b>96% pDRIP</b><small>Also redeemable principal.</small></div>
+  </section>
   <details class="distribution-details"><summary><span><span class="label">Where distributions come from</span><b>View activity and return details</b></span><span class="details-toggle" aria-hidden="true">Expand</span></summary><div class="distribution-details-body"><h2>Deposits are not the only activity that distributes X1P.</h2><p>Distributions are funded by participant deposits, reinvestments, and exits. Continuous new deposits are not required: exit reserves funded when players entered can still be distributed as players leave. Panda Drip creates no external yield, returns are not guaranteed, and outcomes depend on the order, size, and timing of participant actions. Across all players, gains above contributed principal come from X1P contributed by other players.</p></div></details>
 </main>
 <footer id="ecosystem"><div class="wrap footer-content"><span>Panda Drip</span><div class="footer-links" aria-label="X1PANDA community and Synthara AI ecosystem"><a href="https://t.me/X1PANDA" target="_blank" rel="noopener noreferrer">Telegram @X1PANDA ↗</a><a href="https://synthara-ai.vercel.app" target="_blank" rel="noopener noreferrer">Synthara AI ↗</a><a href="https://moltlab.vercel.app" target="_blank" rel="noopener noreferrer">MoltLab ↗</a><a href="https://x1bench.vercel.app/#7nEco1MkUtvGPhPRB6VfZZ1Hb8WyTxi9pUNSQevQtu1g" target="_blank" rel="noopener noreferrer">X1Bench ↗</a></div><span class="mono">X1P in · X1P out</span></div></footer>
@@ -379,7 +382,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(38px + env(safe-area
 <script src="config.js?v=8b4ca26d338f"></script>
 <script src="pandadrip-client.js?v=adf6917e5dd5"></script>
 <script src="stats.js?v=bc48e679bff1"></script>
-<script src="app.js?v=3969b2c94b5d"></script>
+<script src="app.js?v=95ebad334de4"></script>
 <script src="audio.js?v=2"></script>
 </body>
 </html>

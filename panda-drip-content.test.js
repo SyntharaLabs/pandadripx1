@@ -37,8 +37,9 @@ test('homepage flashlight stays subtle with only a slight brightness and color l
   assert.doesNotMatch(flashlight, /rgba\(255,255,255,\.16\)|drop-shadow/);
 });
 
-test('allows only the reviewed desktop and mobile bamboo PNGs through Vercel packaging', () => {
+test('allows only the reviewed Panda Drip runtime PNGs through Vercel packaging', () => {
   assert.match(vercelIgnore, /^\*\.png$/m);
+  assert.match(vercelIgnore, /^!assets\/blue-panda-head\.png$/m);
   assert.match(vercelIgnore, /^!drip\/assets\/bamboo-icon\.png$/m);
   assert.match(vercelIgnore, /^!drip\/assets\/bamboo-diffuse-background\.png$/m);
   assert.match(vercelIgnore, /^!drip-mobile\/assets\/bamboo-icon\.png$/m);
@@ -55,8 +56,8 @@ test('replaces the mismatched art gallery with a plain-English mechanics section
   assert.doesNotMatch(home, /class="art-drop section"/);
   assert.match(home, /id="how-drip-works"/);
   assert.match(home, /HOW DOES PANDA DRIP WORK\?/);
-  assert.match(home, /96%.*BAMBOO/is);
-  assert.match(home, /remaining.*BAMBOO/is);
+  assert.match(home, /96%.*pDRIP/is);
+  assert.match(home, /remaining.*pDRIP/is);
   assert.match(home, /whitepaper\.html/);
 });
 
