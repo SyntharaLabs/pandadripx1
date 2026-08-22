@@ -29,6 +29,7 @@ for (const entry of ['drip', 'drip-mobile']) {
     );
     assert.match(html, /filter:blur\(6px\) saturate\(\.82\) contrast\(\.96\)/);
     assert.match(html, /\.hero-logo\{display:block;width:min\(100%,270px\)/);
+    assert.match(html, /body:after\{display:none\}/);
     assert.equal(
       (html.match(/assets\/blue-panda-head\.png/g) || []).length,
       2,
