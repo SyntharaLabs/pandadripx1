@@ -40,6 +40,8 @@ test('homepage flashlight stays subtle with only a slight brightness and color l
 test('allows only the reviewed Panda Drip runtime PNGs through Vercel packaging', () => {
   assert.match(vercelIgnore, /^\*\.png$/m);
   assert.match(vercelIgnore, /^!assets\/blue-panda-head\.png$/m);
+  assert.match(vercelIgnore, /^!drip\/assets\/blue-panda-head\.png$/m);
+  assert.match(vercelIgnore, /^!drip-mobile\/assets\/blue-panda-head\.png$/m);
   assert.match(vercelIgnore, /^!drip\/assets\/bamboo-icon\.png$/m);
   assert.match(vercelIgnore, /^!drip\/assets\/bamboo-diffuse-background\.png$/m);
   assert.match(vercelIgnore, /^!drip-mobile\/assets\/bamboo-icon\.png$/m);

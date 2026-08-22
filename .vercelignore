@@ -3,6 +3,8 @@
 *.log
 *.png
 !assets/blue-panda-head.png
+!drip/assets/blue-panda-head.png
+!drip-mobile/assets/blue-panda-head.png
 !drip/assets/bamboo-icon.png
 !drip/assets/bamboo-diffuse-background.png
 !drip-mobile/assets/bamboo-icon.png
