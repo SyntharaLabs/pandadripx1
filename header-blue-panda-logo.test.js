@@ -27,6 +27,8 @@ for (const entry of ['drip', 'drip-mobile']) {
       /\.hero-art:before,\.hero-art:after\{display:none\}/,
       'decorative lines around the landing hero logo must stay removed',
     );
+    assert.match(html, /filter:blur\(6px\) saturate\(\.82\) contrast\(\.96\)/);
+    assert.match(html, /\.hero-logo\{display:block;width:min\(100%,270px\)/);
     assert.equal(
       (html.match(/assets\/blue-panda-head\.png/g) || []).length,
       2,
